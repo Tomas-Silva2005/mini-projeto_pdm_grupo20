@@ -1,3 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Boleias UBI</string>
+    <string name="app_subtitle">A plataforma de boleias da UBI</string>
+
+    <!-- Navigation -->
+    <string name="nav_explore">Explorar</string>
+    <string name="nav_publish">Publicar</string>
+    <string name="nav_my_trips">As minhas viagens</string>
+    <string name="nav_profile">Perfil</string>
+
+    <!-- Login -->
+    <string name="login_title">01 Entrar</string>
+    <string name="login_subtitle">Faça login com a sua conta académica UBI</string>
+    <string name="email_label">Email Institucional</string>
+    <string name="email_hint">aluno@ubi.pt ou docente@ubi.pt</string>
+    <string name="password_label">Palavra-passe</string>
+    <string name="password_hint">••••••••</string>
+    <string name="forgot_password_link">Esqueceu-se da palavra-passe?</string>
+    <string name="btn_login">Entrar</string>
+    <string name="no_account_link">Ainda não tem conta? Registe-se</string>
+
+    <!-- Register -->
+    <string name="register_title">Criar Conta</string>
+    <string name="register_subtitle">Junte-se à comunidade académica da UBI</string>
+    <string name="name_label">Nome Completo</string>
+    <string name="name_hint">Ex: Maria Santos</string>
+    <string name="confirm_password_label">Confirmar Palavra-passe</string>
+    <string name="btn_register">Registar</string>
+    <string name="already_have_account_link">Já tem conta? Entrar</string>
+
+    <!-- Forgot Password -->
+    <string name="forgot_title">Recuperar Palavra-passe</string>
+    <string name="forgot_desc">Introduza o seu email institucional para receber um link de recuperação da sua palavra-passe.</string>
+    <string name="btn_send_recovery">Enviar link de recuperação</string>
+    <string name="back_to_login">Voltar ao Entrar</string>
+
+    <!-- Reset Password -->
+    <string name="reset_title">Nova Palavra-passe</string>
+    <string name="reset_desc">Defina a sua nova palavra-passe para aceder à plataforma.</string>
+    <string name="new_password_label">Nova Palavra-passe</string>
+    <string name="btn_reset_password">Redefinir Palavra-passe</string>
+
+    <!-- Search / Explore -->
+    <string name="search_title">Explorar Boleias</string>
+    <string name="origin_label">Partida</string>
+    <string name="origin_hint">Ex: Pólo I, Covilhã Centro, Fundão</string>
+    <string name="destination_label">Destino</string>
+    <string name="destination_hint">Ex: Pólo III - Saúde, Quinta da Caldeira</string>
+    <string name="date_label">Data</string>
+    <string name="date_hint">Ex: Hoje, 24 de Maio</string>
+    <string name="time_label">Horário</string>
+    <string name="time_hint">Ex: Manhã (08:00 - 12:00)</string>
+    <string name="btn_search">Pesquisar Viagens</string>
+
+    <!-- Trip Results -->
+    <string name="results_title">Resultados da Pesquisa</string>
+    <string name="filter_label">Filtrar</string>
+    <string name="empty_results_title">Sem resultados</string>
+    <string name="empty_results_desc">Não foram encontradas boleias para os critérios selecionados. Tente alterar os filtros.</string>
+
+    <!-- Trip Details -->
+    <string name="trip_details_title">Detalhes da Viagem</string>
+    <string name="driver_section">Condutor</string>
+    <string name="route_section">Percurso</string>
+    <string name="meeting_point_label">Ponto de encontro</string>
+    <string name="available_seats">lugares disponíveis</string>
+    <string name="driver_notes_label">Observações do Condutor</string>
+    <string name="btn_request_seat">Pedir 1 lugar</string>
+    <string name="request_sent_success">Pedido enviado com sucesso!</string>
+
+    <!-- Publish Route (Step 1) -->
+    <string name="publish_step1_tag">Passo 1 de 2</string>
+    <string name="publish_route_title">Defina o Percurso</string>
+    <string name="publish_route_desc">Indique a origem, destino e o ponto de encontro com os passageiros.</string>
+    <string name="meeting_point_hint">Ex: Paragem do autocarro junto ao Bloco 2</string>
+    <string name="btn_next">Continuar</string>
+
+    <!-- Publish Schedule (Step 2) -->
+    <string name="publish_step2_tag">Passo 2 de 2</string>
+    <string name="publish_schedule_title">Horário e Lugares</string>
+    <string name="publish_schedule_desc">Defina a data, hora e o número de lugares disponíveis.</string>
+    <string name="seats_label">Número de lugares</string>
+    <string name="price_label">Contribuição por lugar (opcional)</string>
+    <string name="price_hint">Ex: Grátis ou 1,50 €</string>
+    <string name="notes_label">Observações / Regras da viagem</string>
+    <string name="notes_hint">Ex: Mala pequena, tolerância de 5 min</string>
+    <string name="btn_publish_trip">Publicar Viagem</string>
+
+    <!-- My Trips -->
+    <string name="my_trips_title">As Minhas Viagens</string>
+    <string name="tab_as_passenger">Como passageiro</string>
+    <string name="tab_as_driver">Como condutor</string>
+    <string name="status_pending">Pendente</string>
+    <string name="status_accepted">Aceite</string>
+    <string name="status_rejected">Recusado</string>
+    <string name="btn_view_requests">Ver pedidos recebidos</string>
+
+    <!-- Trip Requests -->
+    <string name="trip_requests_title">Pedidos Recebidos</string>
+    <string name="btn_accept">Aceitar</string>
+    <string name="btn_decline">Recusar</string>
+    <string name="empty_requests_title">Sem pedidos pendentes</string>
+    <string name="empty_requests_desc">Ainda não recebeu pedidos de lugares para esta viagem.</string>
+
+    <!-- Profile -->
+    <string name="profile_title">Perfil</string>
+    <string name="profile_campus_label">Pólo Habitual</string>
+    <string name="profile_course_label">Curso / Unidade</string>
+    <string name="profile_phone_label">Contacto Telefónico</string>
+    <string name="btn_edit_profile">Editar Perfil</string>
+    <string name="btn_logout">Terminar Sessão</string>
+
+    <!-- Edit Profile -->
+    <string name="edit_profile_title">Editar Perfil</string>
+    <string name="change_photo">Alterar Foto</string>
+    <string name="btn_save_changes">Guardar Alterações</string>
 </resources>
