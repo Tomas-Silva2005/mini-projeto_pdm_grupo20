@@ -1,113 +1,82 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/background_light">
+    android:clipToPadding="false"
+    android:fillViewport="true">
 
-    <!-- Top Action Bar -->
     <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/top_bar"
-        android:layout_width="0dp"
-        android:layout_height="64dp"
-        android:background="@color/surface_white"
-        android:elevation="2dp"
-        android:paddingHorizontal="20dp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
 
-        <TextView
-            android:id="@+id/tv_title_my_trips"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/my_trips_title"
-            android:textColor="@color/primary"
-            android:textSize="22sp"
-            android:textStyle="bold"
-            app:layout_constraintBottom_toBottomOf="parent"
+        <LinearLayout style="@style/Boleias.Content"
+            app:layout_constraintWidth_max="@dimen/content_max_width"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+            <TextView style="@style/Boleias.MainBrand" android:text="@string/app_name" />
+
+            <com.google.android.material.card.MaterialCardView style="@style/Boleias.HeroPanel">
+
+                <LinearLayout style="@style/Boleias.HeroContent">
+
+                    <TextView
+                        style="@style/Boleias.HeroTitle"
+                        android:text="@string/my_trips_title" />
+
+                    <androidx.appcompat.widget.AppCompatImageView
+                        style="@style/Boleias.HeroIcon"
+                        android:importantForAccessibility="no"
+                        app:srcCompat="@drawable/ic_my_trips" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.card.MaterialCardView style="@style/Boleias.Group">
+
+                <LinearLayout style="@style/Boleias.GroupContent">
+
+                    <com.google.android.material.tabs.TabLayout
+                        android:id="@+id/tabs"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/bg_read_only"
+                        app:tabBackground="@drawable/bg_trip_role_tab"
+                        app:tabGravity="fill"
+                        app:tabIconTint="@color/trip_role_tab_content"
+                        app:tabIndicatorHeight="0dp"
+                        app:tabMode="fixed"
+                        app:tabPaddingEnd="@dimen/space_sm"
+                        app:tabPaddingStart="@dimen/space_sm"
+                        app:tabTextColor="@color/trip_role_tab_content">
+
+                        <com.google.android.material.tabs.TabItem
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:icon="@drawable/ic_person"
+                            android:text="@string/tab_as_passenger" />
+
+                        <com.google.android.material.tabs.TabItem
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:icon="@drawable/ic_car"
+                            android:text="@string/tab_as_driver" />
+                    </com.google.android.material.tabs.TabLayout>
+
+                    <TextView android:id="@+id/empty_state"
+                        style="@style/Boleias.EmptyState"
+                        android:layout_marginTop="@dimen/space_sm"
+                        android:background="@null"
+                        app:drawableTopCompat="@drawable/ic_empty_trips" />
+
+                    <androidx.recyclerview.widget.RecyclerView android:id="@+id/trips"
+                        android:layout_width="match_parent" android:layout_height="wrap_content" android:clipToPadding="false"
+                        android:nestedScrollingEnabled="false" app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+        </LinearLayout>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
-    <!-- Tabs Container -->
-    <com.google.android.material.tabs.TabLayout
-        android:id="@+id/tab_layout_my_trips"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:background="@color/surface_white"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/top_bar"
-        app:tabIndicatorColor="@color/primary"
-        app:tabSelectedTextColor="@color/primary"
-        app:tabTextColor="@color/text_secondary">
-
-        <com.google.android.material.tabs.TabItem
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/tab_as_passenger" />
-
-        <com.google.android.material.tabs.TabItem
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/tab_as_driver" />
-
-    </com.google.android.material.tabs.TabLayout>
-
-    <!-- RecyclerView for Trips List -->
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rv_my_trips"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:clipToPadding="false"
-        android:padding="16dp"
-        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/tab_layout_my_trips"
-        tools:listitem="@layout/item_trip" />
-
-    <!-- Empty State -->
-    <LinearLayout
-        android:id="@+id/layout_empty_my_trips"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:padding="32dp"
-        android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/tab_layout_my_trips">
-
-        <ImageView
-            android:layout_width="72dp"
-            android:layout_height="72dp"
-            android:contentDescription="@string/my_trips_title"
-            android:src="@drawable/ic_car"
-            app:tint="@color/text_hint" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="Sem viagens nesta categoria"
-            android:textColor="@color/text_primary"
-            android:textSize="16sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="As suas boleias reservadas ou publicadas aparecerão aqui."
-            android:textColor="@color/text_secondary"
-            android:textSize="13sp" />
-    </LinearLayout>
-
-</androidx.constraintlayout.widget.ConstraintLayout>
+</androidx.core.widget.NestedScrollView>

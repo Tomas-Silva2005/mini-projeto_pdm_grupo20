@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/Boleias.Group">
+
+    <LinearLayout style="@style/Boleias.GroupContent">
+        <TextView android:id="@+id/tv_passenger_name" style="@style/Boleias.IconSection" app:drawableStartCompat="@drawable/ic_person" />
+        <TextView android:id="@+id/tv_passenger_info" style="@style/Boleias.Body" />
+        <TextView android:id="@+id/tv_request_status" style="@style/Boleias.Notice" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/btn_accept" style="@style/Boleias.Primary" android:text="@string/btn_accept" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/btn_decline" style="@style/Boleias.Secondary" android:text="@string/btn_decline" />
+    </LinearLayout>
+
+</com.google.android.material.card.MaterialCardView>

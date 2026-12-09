@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@id/exploreFragment"
+        android:icon="@drawable/ic_explore"
+        android:title="@string/nav_explore" />
+
+    <item
+        android:id="@id/publishFragment"
+        android:icon="@drawable/ic_publish"
+        android:title="@string/nav_publish" />
+
+    <item
+        android:id="@id/myTripsFragment"
+        android:icon="@drawable/ic_my_trips"
+        android:title="@string/nav_my_trips" />
+</menu>

@@ -10,64 +10,64 @@
     <string name="nav_profile">Perfil</string>
 
     <!-- Login -->
-    <string name="login_title">01 Entrar</string>
-    <string name="login_subtitle">Faça login com a sua conta académica UBI</string>
-    <string name="email_label">Email Institucional</string>
+    <string name="login_title">Bem-vindo</string>
+    <string name="login_subtitle">Partilha viagens com a comunidade da UBI.</string>
+    <string name="email_label">Email institucional</string>
     <string name="email_hint">aluno@ubi.pt ou docente@ubi.pt</string>
     <string name="password_label">Palavra-passe</string>
     <string name="password_hint">••••••••</string>
-    <string name="forgot_password_link">Esqueceu-se da palavra-passe?</string>
-    <string name="btn_login">Entrar</string>
-    <string name="no_account_link">Ainda não tem conta? Registe-se</string>
+    <string name="forgot_password_link">Recuperar palavra-passe</string>
+    <string name="btn_login">Iniciar sessão</string>
+    <string name="no_account_link">Regista-te</string>
 
     <!-- Register -->
-    <string name="register_title">Criar Conta</string>
-    <string name="register_subtitle">Junte-se à comunidade académica da UBI</string>
-    <string name="name_label">Nome Completo</string>
+    <string name="register_title">Criar conta</string>
+    <string name="account_details">Dados da conta</string>
+    <string name="register_subtitle">Junta-te à comunidade académica da UBI.</string>
+    <string name="name_label">Nome completo</string>
     <string name="name_hint">Ex: Maria Santos</string>
-    <string name="confirm_password_label">Confirmar Palavra-passe</string>
-    <string name="btn_register">Registar</string>
-    <string name="already_have_account_link">Já tem conta? Entrar</string>
+    <string name="confirm_password_label">Confirmar palavra-passe</string>
+    <string name="btn_register">Criar conta</string>
+    <string name="already_have_account_link">Já tens conta? Inicia sessão</string>
 
     <!-- Forgot Password -->
-    <string name="forgot_title">Recuperar Palavra-passe</string>
+    <string name="forgot_title">Recuperar palavra-passe</string>
     <string name="forgot_desc">Introduza o seu email institucional para receber um link de recuperação da sua palavra-passe.</string>
     <string name="btn_send_recovery">Enviar link de recuperação</string>
     <string name="back_to_login">Voltar ao Entrar</string>
 
     <!-- Reset Password -->
-    <string name="reset_title">Nova Palavra-passe</string>
+    <string name="reset_title">Nova palavra-passe</string>
     <string name="reset_desc">Defina a sua nova palavra-passe para aceder à plataforma.</string>
     <string name="new_password_label">Nova Palavra-passe</string>
     <string name="btn_reset_password">Redefinir Palavra-passe</string>
 
     <!-- Search / Explore -->
-    <string name="search_title">Explorar Boleias</string>
+    <string name="search_title">Procurar boleia</string>
     <string name="origin_label">Partida</string>
     <string name="origin_hint">Ex: Pólo I, Covilhã Centro, Fundão</string>
     <string name="destination_label">Destino</string>
     <string name="destination_hint">Ex: Pólo III - Saúde, Quinta da Caldeira</string>
     <string name="date_label">Data</string>
     <string name="date_hint">Ex: Hoje, 24 de Maio</string>
-    <string name="time_label">Horário</string>
+    <string name="time_label">Hora de partida</string>
     <string name="time_hint">Ex: Manhã (08:00 - 12:00)</string>
-    <string name="btn_search">Pesquisar Viagens</string>
+    <string name="btn_search">Procurar viagens</string>
 
     <!-- Trip Results -->
-    <string name="results_title">Resultados da Pesquisa</string>
+    <string name="results_title">Viagens disponíveis</string>
     <string name="filter_label">Filtrar</string>
     <string name="empty_results_title">Sem resultados</string>
     <string name="empty_results_desc">Não foram encontradas boleias para os critérios selecionados. Tente alterar os filtros.</string>
 
     <!-- Trip Details -->
-    <string name="trip_details_title">Detalhes da Viagem</string>
+    <string name="trip_details_title">Detalhes da viagem</string>
     <string name="driver_section">Condutor</string>
     <string name="route_section">Percurso</string>
     <string name="meeting_point_label">Ponto de encontro</string>
     <string name="available_seats">lugares disponíveis</string>
     <string name="driver_notes_label">Observações do Condutor</string>
     <string name="btn_request_seat">Pedir 1 lugar</string>
-    <string name="request_sent_success">Pedido enviado com sucesso!</string>
 
     <!-- Publish Route (Step 1) -->
     <string name="publish_step1_tag">Passo 1 de 2</string>
@@ -85,10 +85,11 @@
     <string name="price_hint">Ex: Grátis ou 1,50 €</string>
     <string name="notes_label">Observações / Regras da viagem</string>
     <string name="notes_hint">Ex: Mala pequena, tolerância de 5 min</string>
-    <string name="btn_publish_trip">Publicar Viagem</string>
+    <string name="btn_publish_trip">Publicar viagem</string>
+    <string name="publish_unavailable">A publicação de viagens ainda não está disponível.</string>
 
     <!-- My Trips -->
-    <string name="my_trips_title">As Minhas Viagens</string>
+    <string name="my_trips_title">As minhas viagens</string>
     <string name="tab_as_passenger">Como passageiro</string>
     <string name="tab_as_driver">Como condutor</string>
     <string name="status_pending">Pendente</string>
@@ -97,7 +98,7 @@
     <string name="btn_view_requests">Ver pedidos recebidos</string>
 
     <!-- Trip Requests -->
-    <string name="trip_requests_title">Pedidos Recebidos</string>
+    <string name="trip_requests_title">Pedidos recebidos</string>
     <string name="btn_accept">Aceitar</string>
     <string name="btn_decline">Recusar</string>
     <string name="empty_requests_title">Sem pedidos pendentes</string>
@@ -105,14 +106,49 @@
 
     <!-- Profile -->
     <string name="profile_title">Perfil</string>
-    <string name="profile_campus_label">Pólo Habitual</string>
+    <string name="profile_campus_label">Polo habitual</string>
     <string name="profile_course_label">Curso / Unidade</string>
     <string name="profile_phone_label">Contacto Telefónico</string>
-    <string name="btn_edit_profile">Editar Perfil</string>
-    <string name="btn_logout">Terminar Sessão</string>
+    <string name="btn_edit_profile">Editar perfil</string>
+    <string name="btn_logout">Terminar sessão</string>
 
     <!-- Edit Profile -->
     <string name="edit_profile_title">Editar Perfil</string>
     <string name="change_photo">Alterar Foto</string>
-    <string name="btn_save_changes">Guardar Alterações</string>
+    <string name="btn_save_changes">Guardar</string>
+    <string name="go_back">Voltar</string>
+    <string name="close">Fechar</string>
+    <string name="cancel">Cancelar</string>
+    <string name="recovery_unavailable">A recuperação da palavra-passe ainda não está disponível.</string>
+    <string name="email_invalid">Indica um email válido.</string>
+    <string name="register_complete">Conta criada. Inicia sessão para continuar.</string>
+    <string name="verify_title">Confirmar email</string>
+    <string name="verify_code">Código de seis dígitos</string>
+    <string name="verify_submit">Confirmar código</string>
+    <string name="verify_resend">Reenviar código</string>
+    <string name="verify_correct">Corrigir email</string>
+    <string name="schedule_section">Horário e lugares</string>
+    <string name="date_format_hint">AAAA-MM-DD</string>
+    <string name="time_format_hint">HH:MM</string>
+    <string name="date_invalid">Indica uma data no formato AAAA-MM-DD.</string>
+    <string name="required_field">Preenche este campo.</string>
+    <string name="trip_route_format">%1$s → %2$s</string>
+    <string name="trip_schedule_format">%1$s · %2$s</string>
+    <string name="trip_unavailable">Esta viagem já não está disponível.</string>
+    <string name="explore_empty_normal">Ainda não há viagens disponíveis para pesquisa.</string>
+    <string name="passenger_empty">Ainda não tens pedidos de boleia.</string>
+    <string name="driver_empty">Ainda não publicaste viagens.</string>
+    <string name="status_published">Publicada</string>
+    <string name="profile_saved">Perfil atualizado</string>
+    <string name="profile_save_error">Não foi possível guardar o perfil.</string>
+    <string name="profile_unavailable">Não foi possível carregar o perfil.</string>
+    <string name="profile_value_empty">Por indicar</string>
+    <plurals name="seats_available">
+        <item quantity="one">%d lugar livre</item>
+        <item quantity="other">%d lugares livres</item>
+    </plurals>
+    <plurals name="requests_pending">
+        <item quantity="one">%d pedido pendente</item>
+        <item quantity="other">%d pedidos pendentes</item>
+    </plurals>
 </resources>

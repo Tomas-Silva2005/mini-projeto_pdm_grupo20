@@ -1,18 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.BoleiasUBI" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Primary brand color. -->
+<resources>
+    <style name="Theme.BoleiasUBI" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/primary</item>
-        <item name="colorPrimaryVariant">@color/primary_dark</item>
-        <item name="colorOnPrimary">@color/white</item>
-        <!-- Secondary brand color. -->
+        <item name="colorOnPrimary">@color/on_brand</item>
         <item name="colorSecondary">@color/accent_blue</item>
-        <item name="colorOnSecondary">@color/white</item>
-        <!-- Status bar & Navigation bar colors -->
-        <item name="android:statusBarColor">@color/primary</item>
+        <item name="colorOnSecondary">@color/on_accent</item>
+        <item name="colorSecondaryContainer">@color/blue_tint</item>
+        <item name="colorOnSecondaryContainer">@color/on_blue_tint</item>
+        <item name="colorSurface">@color/surface_white</item>
+        <item name="colorOnSurface">@color/text_primary</item>
+        <item name="colorOnSurfaceVariant">@color/text_secondary</item>
+        <item name="colorOutline">@color/border_light</item>
+        <item name="colorOutlineVariant">@color/divider</item>
+        <item name="android:colorBackground">@color/background_light</item>
         <item name="android:windowBackground">@color/background_light</item>
+        <item name="android:windowLightStatusBar">@bool/light_system_bars</item>
+        <item name="android:windowLightNavigationBar">@bool/light_system_bars</item>
     </style>
-
-    <style name="Theme.BoleiasUBI" parent="Base.Theme.BoleiasUBI" />
+    <bool name="light_system_bars">true</bool>
 </resources>
