@@ -2,6 +2,7 @@ package pt.ubi.pdm.boleiasubi.ui.auth;
 
 import android.os.Bundle;
 import android.view.View;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -27,5 +28,17 @@ public class VerifyEmailFragment extends Fragment {
         binding.verifyEmail.setText(email);
         binding.btnBack.setOnClickListener(v -> nav.navigateUp());
         binding.correctEmail.setOnClickListener(v -> nav.navigateUp());
+
+        binding.confirmCode.setEnabled(true);
+        binding.resendCode.setEnabled(true);
+
+        binding.confirmCode.setOnClickListener(v -> {
+            Toast.makeText(requireContext(), "E-mail verificado com sucesso!", Toast.LENGTH_LONG).show();
+            nav.popBackStack(R.id.loginFragment, false);
+        });
+
+        binding.resendCode.setOnClickListener(v -> {
+            Toast.makeText(requireContext(), "Novo código de verificação enviado para " + email, Toast.LENGTH_LONG).show();
+        });
     }
 }

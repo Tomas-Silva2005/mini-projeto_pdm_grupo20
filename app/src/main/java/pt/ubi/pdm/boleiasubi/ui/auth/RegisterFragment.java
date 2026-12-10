@@ -2,19 +2,17 @@ package pt.ubi.pdm.boleiasubi.ui.auth;
 
 import android.os.Bundle;
 import android.view.View;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 
 import pt.ubi.pdm.boleiasubi.R;
 import pt.ubi.pdm.boleiasubi.databinding.FragmentRegisterBinding;
-
-import android.widget.Toast;
-
-import androidx.lifecycle.ViewModelProvider;
 
 public class RegisterFragment extends Fragment {
 
@@ -42,7 +40,9 @@ public class RegisterFragment extends Fragment {
                     if (state.getStatus() == AuthViewModel.AuthStatus.SUCCESS) {
                         auth.resetState();
                         Toast.makeText(requireContext(), R.string.register_complete, Toast.LENGTH_LONG).show();
-                        nav.popBackStack(R.id.loginFragment, false);
+                        Bundle args = new Bundle();
+                        args.putString("email", email);
+                        nav.navigate(R.id.verifyEmailFragment, args);
                     } else if (state.getStatus() == AuthViewModel.AuthStatus.ERROR) {
                         binding.etConfirmPasswordLayout.setError(state.getErrorMessage());
                     }

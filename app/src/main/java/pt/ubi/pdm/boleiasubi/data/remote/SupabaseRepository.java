@@ -74,6 +74,33 @@ public class SupabaseRepository {
         }
     }
 
+    public void recoverPassword(String email, DataCallback<Boolean> callback) {
+        SupabaseApiService.PasswordRecoveryBody body = new SupabaseApiService.PasswordRecoveryBody(email);
+        apiService.recoverPassword(body).enqueue(new Callback<ResponseBody>() {
+            @Override
+            public void onResponse(Call<ResponseBody> call, Response<ResponseBody> response) {
+                if (response.isSuccessful()) {
+                    callback.onSuccess(true);
+                } else {
+                    String errorDetails = "Erro " + response.code();
+                    try {
+                        if (response.errorBody() != null) {
+                            errorDetails += " - " + response.errorBody().string();
+                        }
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                    }
+                    callback.onError(errorDetails);
+                }
+            }
+
+            @Override
+            public void onFailure(Call<ResponseBody> call, Throwable t) {
+                callback.onError("Falha na ligação: " + t.getMessage());
+            }
+        });
+    }
+
     public void loginUser(String email, String password, DataCallback<Boolean> callback) {
         try {
             String emailHash = SecurityUtils.hashEmail(email);

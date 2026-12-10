@@ -127,4 +127,30 @@ public class AuthViewModel extends AndroidViewModel {
     public void resetState() {
         authState.setValue(new AuthState(AuthStatus.IDLE, null));
     }
+
+    public void recoverPassword(String email) {
+        if (email == null || email.trim().isEmpty()) {
+            authState.setValue(new AuthState(AuthStatus.ERROR, "Insira o seu e-mail."));
+            return;
+        }
+
+        if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            authState.setValue(new AuthState(AuthStatus.ERROR, "Formato de e-mail inválido."));
+            return;
+        }
+
+        authState.setValue(new AuthState(AuthStatus.LOADING, null));
+
+        supabaseRepository.recoverPassword(email.trim(), new SupabaseRepository.DataCallback<Boolean>() {
+            @Override
+            public void onSuccess(Boolean data) {
+                authState.setValue(new AuthState(AuthStatus.SUCCESS, null));
+            }
+
+            @Override
+            public void onError(String error) {
+                authState.setValue(new AuthState(AuthStatus.ERROR, error));
+            }
+        });
+    }
 }

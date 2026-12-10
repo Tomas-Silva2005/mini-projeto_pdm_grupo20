@@ -12,6 +12,17 @@ import retrofit2.http.POST;
 import retrofit2.http.Query;
 
 public interface SupabaseApiService {
+
+    class PasswordRecoveryBody {
+        private String email;
+        public PasswordRecoveryBody(String email) {
+            this.email = email;
+        }
+    }
+
+    @POST("auth/v1/recover")
+    Call<ResponseBody> recoverPassword(@Body PasswordRecoveryBody body);
+
     @GET("users")
     Call<List<UserProfile>> getUserProfile(@Query(value = "email_hash", encoded = true) String emailHashEq);
 
