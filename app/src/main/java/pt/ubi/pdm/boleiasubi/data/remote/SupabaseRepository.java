@@ -37,11 +37,11 @@ public class SupabaseRepository {
                     } else {
                         try {
                             String bodyStr = response.errorBody() != null ? response.errorBody().string() : "";
-                            if (response.code() == 422 || response.code() == 409 || bodyStr.contains("already registered")) {
+                            if (response.code() == 422 || response.code() == 409 || bodyStr.contains("already registered") || bodyStr.contains("already_exists") || bodyStr.contains("User already registered")) {
                                 callback.onError("Este e-mail já está registado.");
                                 return;
                             }
-                            callback.onError("Erro ao registar no Supabase Auth: " + response.code());
+                            callback.onError("Erro Auth (" + response.code() + "): " + bodyStr);
                         } catch (Exception e) {
                             callback.onError("Erro ao registar no Supabase Auth (Código: " + response.code() + ")");
                         }
