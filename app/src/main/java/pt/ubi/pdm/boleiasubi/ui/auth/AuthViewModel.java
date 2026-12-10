@@ -1,6 +1,6 @@
 package pt.ubi.pdm.boleiasubi.ui.auth;
 
-import pt.ubi.pdm.boleiasubi.data.local.UserDatabaseHelper;
+import pt.ubi.pdm.boleiasubi.data.remote.SupabaseRepository;
 import pt.ubi.pdm.boleiasubi.data.local.UserSessionManager;
 
 import android.app.Application;
@@ -39,12 +39,12 @@ public class AuthViewModel extends AndroidViewModel {
     }
 
     private final MutableLiveData<AuthState> authState = new MutableLiveData<>(new AuthState(AuthStatus.IDLE, null));
-    private final UserDatabaseHelper dbHelper;
+    private final SupabaseRepository supabaseRepository;
     private final UserSessionManager sessionManager;
 
     public AuthViewModel(@NonNull Application application) {
         super(application);
-        dbHelper = new UserDatabaseHelper(application);
+        supabaseRepository = new SupabaseRepository();
         sessionManager = new UserSessionManager(application);
     }
 
@@ -70,13 +70,18 @@ public class AuthViewModel extends AndroidViewModel {
 
         authState.setValue(new AuthState(AuthStatus.LOADING, null));
 
-        boolean success = dbHelper.authenticateUser(email.trim(), password);
-        if (success) {
-            sessionManager.saveLoggedInEmail(email.trim());
-            authState.setValue(new AuthState(AuthStatus.SUCCESS, null));
-        } else {
-            authState.setValue(new AuthState(AuthStatus.ERROR, "E-mail ou palavra-passe incorretos."));
-        }
+        supabaseRepository.loginUser(email.trim(), password, new SupabaseRepository.DataCallback<Boolean>() {
+            @Override
+            public void onSuccess(Boolean data) {
+                sessionManager.saveLoggedInEmail(email.trim());
+                authState.setValue(new AuthState(AuthStatus.SUCCESS, null));
+            }
+
+            @Override
+            public void onError(String error) {
+                authState.setValue(new AuthState(AuthStatus.ERROR, error));
+            }
+        });
     }
 
     public void register(String name, String email, String password, String confirmPassword) {
@@ -105,13 +110,18 @@ public class AuthViewModel extends AndroidViewModel {
 
         authState.setValue(new AuthState(AuthStatus.LOADING, null));
 
-        boolean registered = dbHelper.registerUser(name.trim(), email.trim(), password);
-        if (registered) {
-            sessionManager.saveLoggedInEmail(email.trim());
-            authState.setValue(new AuthState(AuthStatus.SUCCESS, null));
-        } else {
-            authState.setValue(new AuthState(AuthStatus.ERROR, "Este e-mail já está registado."));
-        }
+        supabaseRepository.registerUser(name.trim(), email.trim(), password, new SupabaseRepository.DataCallback<Boolean>() {
+            @Override
+            public void onSuccess(Boolean data) {
+                sessionManager.saveLoggedInEmail(email.trim());
+                authState.setValue(new AuthState(AuthStatus.SUCCESS, null));
+            }
+
+            @Override
+            public void onError(String error) {
+                authState.setValue(new AuthState(AuthStatus.ERROR, error));
+            }
+        });
     }
 
     public void resetState() {

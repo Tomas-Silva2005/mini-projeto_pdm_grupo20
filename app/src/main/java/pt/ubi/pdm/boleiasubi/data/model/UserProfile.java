@@ -1,23 +1,51 @@
 package pt.ubi.pdm.boleiasubi.data.model;
 
+import com.google.gson.annotations.SerializedName;
+import pt.ubi.pdm.boleiasubi.data.local.EncryptionManager;
+
 public class UserProfile {
     private String name;
     private String email;
+    @SerializedName("email_hash")
+    private String emailHash;
+    @SerializedName("password_hash")
+    private String passwordHash;
+    @SerializedName("password_salt")
+    private String passwordSalt;
     private String campus;
     private String course;
     private String phone;
 
+    // Legacy constructor (5 arguments)
     public UserProfile(String name, String email, String campus, String course, String phone) {
         this.name = name;
         this.email = email;
+        this.emailHash = null;
+        this.passwordHash = null;
+        this.passwordSalt = null;
         this.campus = campus;
         this.course = course;
         this.phone = phone;
     }
 
-    public String getName() { return name; }
-    public String getEmail() { return email; }
-    public String getCampus() { return campus; }
-    public String getCourse() { return course; }
-    public String getPhone() { return phone; }
+    // Full secure constructor (8 arguments)
+    public UserProfile(String name, String email, String emailHash, String passwordHash, String passwordSalt, String campus, String course, String phone) {
+        this.name = name;
+        this.email = email;
+        this.emailHash = emailHash;
+        this.passwordHash = passwordHash;
+        this.passwordSalt = passwordSalt;
+        this.campus = campus;
+        this.course = course;
+        this.phone = phone;
+    }
+
+    public String getName() { return EncryptionManager.decrypt(name); }
+    public String getEmail() { return EncryptionManager.decrypt(email); }
+    public String getEmailHash() { return emailHash; }
+    public String getPasswordHash() { return passwordHash; }
+    public String getPasswordSalt() { return passwordSalt; }
+    public String getCampus() { return EncryptionManager.decrypt(campus); }
+    public String getCourse() { return EncryptionManager.decrypt(course); }
+    public String getPhone() { return EncryptionManager.decrypt(phone); }
 }

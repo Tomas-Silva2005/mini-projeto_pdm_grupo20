@@ -37,12 +37,18 @@ public class SecurityUtils {
         }
     }
 
-    // Creates a secure searchable blind index hash for encrypted email lookup
+    // Creates a secure searchable blind index hash for encrypted email lookup (Hex format for URL safety)
     public static String hashEmail(String email) {
         try {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");
             byte[] hash = digest.digest(email.trim().toLowerCase().getBytes(StandardCharsets.UTF_8));
-            return Base64.encodeToString(hash, Base64.NO_WRAP);
+            StringBuilder hexString = new StringBuilder();
+            for (byte b : hash) {
+                String hex = Integer.toHexString(0xff & b);
+                if (hex.length() == 1) hexString.append('0');
+                hexString.append(hex);
+            }
+            return hexString.toString();
         } catch (Exception e) {
             throw new RuntimeException("Error hashing email for index", e);
         }
