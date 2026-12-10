@@ -52,15 +52,16 @@ public class SupabaseRepository {
                     if (response.isSuccessful()) {
                         callback.onSuccess(true);
                     } else {
-                        String errorDetails = "Erro " + response.code();
                         try {
-                            if (response.errorBody() != null) {
-                                errorDetails += " - " + response.errorBody().string();
+                            String bodyStr = response.errorBody() != null ? response.errorBody().string() : "";
+                            if (response.code() == 409 || bodyStr.contains("23505")) {
+                                callback.onError("Este e-mail já está registado.");
+                                return;
                             }
+                            callback.onError("Erro ao registar no Supabase (Código: " + response.code() + ")");
                         } catch (Exception e) {
-                            e.printStackTrace();
+                            callback.onError("Erro ao registar no Supabase (Código: " + response.code() + ")");
                         }
-                        callback.onError(errorDetails);
                     }
                 }
 
@@ -76,7 +77,8 @@ public class SupabaseRepository {
 
     public void recoverPassword(String email, DataCallback<Boolean> callback) {
         SupabaseApiService.PasswordRecoveryBody body = new SupabaseApiService.PasswordRecoveryBody(email);
-        apiService.recoverPassword(body).enqueue(new Callback<ResponseBody>() {
+        String authUrl = "https://fxnaakxcdonxtpgdwkwv.supabase.co/auth/v1/recover";
+        apiService.recoverPassword(authUrl, body).enqueue(new Callback<ResponseBody>() {
             @Override
             public void onResponse(Call<ResponseBody> call, Response<ResponseBody> response) {
                 if (response.isSuccessful()) {
