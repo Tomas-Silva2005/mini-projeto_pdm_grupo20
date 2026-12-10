@@ -17,39 +17,43 @@
             app:layout_constraintTop_toTopOf="parent">
             <com.google.android.material.button.MaterialButton android:id="@+id/btn_back" style="@style/Boleias.Back" android:text="@string/go_back" app:icon="@drawable/ic_arrow_back" />
 
-            <TextView style="@style/Boleias.Title" android:text="@string/trip_details_title" />
-
-            <com.google.android.material.card.MaterialCardView
-                style="@style/Boleias.Group">
-
-                <LinearLayout style="@style/Boleias.GroupContent">
-
-                    <ImageView
-                        style="@style/Boleias.ScreenIcon"
+            <com.google.android.material.card.MaterialCardView style="@style/Boleias.HeroPanel">
+                <LinearLayout style="@style/Boleias.HeroContent">
+                    <TextView style="@style/Boleias.HeroTitle" android:text="@string/trip_details_title" />
+                    <androidx.appcompat.widget.AppCompatImageView
+                        style="@style/Boleias.HeroIcon"
                         android:importantForAccessibility="no"
-                        android:src="@drawable/ic_location"
-                        app:tint="@color/on_blue_tint" />
-
-                    <TextView android:id="@+id/schedule" style="@style/Boleias.IconSection" app:drawableStartCompat="@drawable/ic_time" />
-
-                    <TextView android:id="@+id/route" style="@style/Boleias.Title" />
-
-                    <TextView style="@style/Boleias.Label" android:text="@string/driver_section" />
-
-                    <TextView android:id="@+id/driver" style="@style/Boleias.Body" />
-
-                    <TextView style="@style/Boleias.Label" android:text="@string/meeting_point_label" />
-
-                    <TextView android:id="@+id/meeting_point" style="@style/Boleias.Body" />
-
-                    <TextView android:id="@+id/seats" style="@style/Boleias.Notice" />
-
-                    <TextView android:id="@+id/price" style="@style/Boleias.Body" />
-
+                        app:srcCompat="@drawable/ic_car" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <com.google.android.material.button.MaterialButton android:id="@+id/btn_request_seat" style="@style/Boleias.Primary" android:text="@string/btn_request_seat" android:enabled="false" />
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/details_card"
+                style="@style/Boleias.Group"
+                android:visibility="gone">
+
+                <LinearLayout style="@style/Boleias.GroupContent" android:padding="0dp">
+
+                    <TextView
+                        style="@style/Boleias.FormSectionHeader"
+                        android:text="@string/route_section"
+                        app:drawableStartCompat="@drawable/ic_location" />
+
+                    <LinearLayout style="@style/Boleias.GroupContent">
+                        <TextView android:id="@+id/route" style="@style/Boleias.Section" />
+                        <TextView android:id="@+id/schedule" style="@style/Boleias.IconSection"
+                            app:drawableStartCompat="@drawable/ic_time" />
+                        <TextView style="@style/Boleias.Label" android:text="@string/meeting_point_label" />
+                        <TextView android:id="@+id/meeting_point" style="@style/Boleias.Body" />
+                        <TextView android:id="@+id/seats" style="@style/Boleias.Notice"
+                            android:drawablePadding="@dimen/space_sm"
+                            app:drawableStartCompat="@drawable/ic_seat" />
+                        <TextView android:id="@+id/price" style="@style/Boleias.Label" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <com.google.android.material.button.MaterialButton android:id="@+id/btn_request_seat" style="@style/Boleias.Primary" android:text="@string/btn_request_seat" android:enabled="false" android:visibility="gone" />
 
             <TextView android:id="@+id/message" style="@style/Boleias.Notice" android:text="@string/trip_unavailable" android:accessibilityLiveRegion="polite" />
         </LinearLayout>

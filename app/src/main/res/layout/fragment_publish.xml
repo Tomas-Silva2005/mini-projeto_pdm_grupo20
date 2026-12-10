@@ -111,15 +111,14 @@
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_publish_trip"
                 style="@style/Boleias.Primary"
-                android:enabled="false"
                 android:text="@string/btn_publish_trip" />
 
             <TextView
                 style="@style/Boleias.Notice"
                 android:drawablePadding="@dimen/space_sm"
                 android:gravity="center_vertical"
-                android:text="@string/publish_unavailable"
-                app:drawableStartCompat="@drawable/ic_lock"
+                android:id="@+id/publish_message"
+                android:accessibilityLiveRegion="polite"
                 app:drawableTint="@color/on_blue_tint" />
         </LinearLayout>
 

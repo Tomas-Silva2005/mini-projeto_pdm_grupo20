@@ -71,6 +71,7 @@ public class RideRequestAdapter extends RecyclerView.Adapter<RideRequestAdapter.
         binding.btnDecline.setVisibility(pending ? View.VISIBLE : View.GONE);
         binding.btnAccept.setEnabled(pending && hasSeats.getAsBoolean());
         binding.btnAccept.setOnClickListener(v -> decide(request, RideRequest.Status.ACCEPTED));
+        binding.btnDecline.setEnabled(pending && hasSeats.getAsBoolean());
         binding.btnDecline.setOnClickListener(v -> decide(request, RideRequest.Status.REJECTED));
     }
 

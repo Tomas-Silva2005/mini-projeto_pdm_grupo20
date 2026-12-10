@@ -68,8 +68,13 @@ public class TripAdapter extends RecyclerView.Adapter<TripAdapter.TripViewHolder
     }
 
     static String formatDate(Context context, Trip trip) {
-        return LocalDate.parse(trip.getDate()).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
-                .withLocale(context.getResources().getConfiguration().getLocales().get(0)));
+        if (trip.getDate() == null) return "";
+        try {
+            return LocalDate.parse(trip.getDate()).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)
+                    .withLocale(context.getResources().getConfiguration().getLocales().get(0)));
+        } catch (java.time.format.DateTimeParseException invalid) {
+            return trip.getDate();
+        }
     }
 
     @Override
