@@ -14,12 +14,24 @@ import retrofit2.http.Url;
 
 public interface SupabaseApiService {
 
+    class AuthBody {
+        private String email;
+        private String password;
+        public AuthBody(String email, String password) {
+            this.email = email;
+            this.password = password;
+        }
+    }
+
     class PasswordRecoveryBody {
         private String email;
         public PasswordRecoveryBody(String email) {
             this.email = email;
         }
     }
+
+    @POST
+    Call<ResponseBody> signUp(@Url String url, @Body AuthBody body);
 
     @POST
     Call<ResponseBody> recoverPassword(@Url String url, @Body PasswordRecoveryBody body);
