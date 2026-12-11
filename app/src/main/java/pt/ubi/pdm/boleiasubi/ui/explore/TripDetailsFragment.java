@@ -193,6 +193,15 @@ public class TripDetailsFragment extends Fragment {
                 .show(getChildFragmentManager(), "fullscreen_map");
     }
 
+    public static int statusLabel(RideRequest.Status status) {
+        if (status == null) return R.string.status_pending;
+        switch (status) {
+            case ACCEPTED: return R.string.status_accepted;
+            case REJECTED: return R.string.status_rejected;
+            default: return R.string.status_pending;
+        }
+    }
+
     private void requestSeat() {
         String userEmail = sessionManager.getLoggedInEmail();
         RideRequest request = new RideRequest(

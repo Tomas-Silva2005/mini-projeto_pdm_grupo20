@@ -15,6 +15,14 @@ public class RideRequest {
     @SerializedName("passenger_info") private String passengerInfo;
     private Status status;
 
+    public RideRequest() {}
+
+    public RideRequest(String passengerName, String passengerInfo) {
+        this.passengerName = passengerName;
+        this.passengerInfo = passengerInfo;
+        this.status = Status.PENDING;
+    }
+
     public String getId() { return id; }
     public String getTripId() { return tripId; }
     public String getPassengerName() { return passengerName; }

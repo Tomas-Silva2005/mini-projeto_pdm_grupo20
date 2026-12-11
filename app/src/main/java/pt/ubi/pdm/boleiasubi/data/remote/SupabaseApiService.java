@@ -68,10 +68,17 @@ public interface SupabaseApiService {
     Call<ResponseBody> createUserProfile(@Body UserProfile user);
 
     @GET("trips")
+    Call<List<Trip>> getTrips();
+
+    @GET("trips")
     Call<List<Trip>> getTrips(@Header("Authorization") String authorization);
 
     @POST("../../auth/v1/token?grant_type=password")
     Call<JsonObject> signIn(@Body AuthBody body);
+
+    @Headers("Prefer: return=minimal")
+    @POST("trips")
+    Call<ResponseBody> publishTrip(@Body Trip trip);
 
     @Headers("Prefer: return=minimal")
     @POST("trips")
@@ -90,4 +97,3 @@ public interface SupabaseApiService {
     @POST("rpc/decide_ride_request")
     Call<ResponseBody> decideRideRequest(@Header("Authorization") String authorization, @Body Map<String, Object> body);
 }
-

@@ -6,6 +6,8 @@ public class Trip {
     private String id;
     @SerializedName("driver_name")
     private String driverName;
+    @SerializedName("driver_id")
+    private String driverId;
     @SerializedName("driver_course")
     private String driverCourse;
     @SerializedName("driver_rating")
@@ -70,6 +72,7 @@ public class Trip {
 
     public String getId() { return id; }
     public String getDriverName() { return driverName; }
+    public String getDriverId() { return driverId != null ? driverId : driverName; }
     public String getDriverCourse() { return driverCourse; }
     public String getDriverRating() { return driverRating; }
     public String getOrigin() { return origin; }

@@ -1,6 +1,10 @@
 package pt.ubi.pdm.boleiasubi.data.remote;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import com.google.gson.JsonObject;
 import okhttp3.ResponseBody;
 import pt.ubi.pdm.boleiasubi.data.model.Trip;
 import pt.ubi.pdm.boleiasubi.data.model.UserProfile;
@@ -124,33 +128,23 @@ public class SupabaseRepository {
         });
     }
 
-    public void loginUser(String email, String password, DataCallback<Boolean> callback) {
-        try {
-            String emailHash = SecurityUtils.hashEmail(email);
-            apiService.getUserProfile("eq." + emailHash).enqueue(new Callback<List<UserProfile>>() {
-                @Override
-                public void onResponse(Call<List<UserProfile>> call, Response<List<UserProfile>> response) {
-                    if (response.isSuccessful() && response.body() != null && !response.body().isEmpty()) {
-                        UserProfile user = response.body().get(0);
-                        boolean isValid = SecurityUtils.verifyPassword(password, user.getPasswordSalt(), user.getPasswordHash());
-                        if (isValid) {
-                            callback.onSuccess(true);
-                        } else {
-                            callback.onError("Palavra-passe incorreta.");
-                        }
-                    } else {
-                        callback.onError("E-mail não encontrado.");
-                    }
+    public void loginUser(String email, String password, DataCallback<JsonObject> callback) {
+        SupabaseApiService.AuthBody body = new SupabaseApiService.AuthBody(email, password);
+        apiService.signIn(body).enqueue(new Callback<JsonObject>() {
+            @Override
+            public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    callback.onSuccess(response.body());
+                } else {
+                    callback.onError("E-mail ou palavra-passe incorretos.");
                 }
+            }
 
-                @Override
-                public void onFailure(Call<List<UserProfile>> call, Throwable t) {
-                    callback.onError("Falha na ligação ao Supabase: " + t.getMessage());
-                }
-            });
-        } catch (Exception e) {
-            callback.onError("Erro de segurança: " + e.getMessage());
-        }
+            @Override
+            public void onFailure(Call<JsonObject> call, Throwable t) {
+                callback.onError("Falha na ligação: " + t.getMessage());
+            }
+        });
     }
 
     public void findMatchingTrips(double originLat, double originLon, double destLat, double destLon, String date, DataCallback<List<Trip>> callback) {
@@ -173,45 +167,94 @@ public class SupabaseRepository {
     }
 
     public void fetchTrips(DataCallback<List<Trip>> callback) {
-        apiService.getTrips().enqueue(new Callback<List<Trip>>() {
+        fetchTrips(null, callback);
+    }
+
+    public void fetchTrips(String token, DataCallback<List<Trip>> callback) {
+        apiService.getTrips("Bearer " + (token != null ? token : "")).enqueue(new Callback<List<Trip>>() {
             @Override
             public void onResponse(Call<List<Trip>> call, Response<List<Trip>> response) {
                 if (response.isSuccessful() && response.body() != null) {
                     callback.onSuccess(response.body());
                 } else {
-                    callback.onError("Erro ao carregar viagens: " + response.code());
+                    fetchTrips(callback);
                 }
             }
 
             @Override
             public void onFailure(Call<List<Trip>> call, Throwable t) {
-                callback.onError("Falha na ligação: " + t.getMessage());
+                fetchTrips(callback);
             }
         });
     }
 
     public void publishTrip(Trip trip, DataCallback<Boolean> callback) {
-        apiService.publishTrip(trip).enqueue(new Callback<ResponseBody>() {
+        Map<String, Object> map = new HashMap<>();
+        map.put("driver_name", trip.getDriverName());
+        map.put("driver_course", trip.getDriverCourse());
+        map.put("driver_rating", trip.getDriverRating());
+        map.put("origin", trip.getOrigin());
+        map.put("destination", trip.getDestination());
+        map.put("departure_time", trip.getDepartureTime());
+        map.put("arrival_time", trip.getArrivalTime());
+        map.put("date", trip.getDate());
+        map.put("available_seats", trip.getAvailableSeats());
+        map.put("price", trip.getPrice());
+        map.put("status", trip.getStatus());
+        map.put("meeting_point", trip.getMeetingPoint());
+        map.put("origin_lat", trip.getOriginLat());
+        map.put("origin_lon", trip.getOriginLon());
+        map.put("destination_lat", trip.getDestinationLat());
+        map.put("destination_lon", trip.getDestinationLon());
+        map.put("route_geojson", trip.getRouteGeoJson());
+        publishTrip(null, map, callback);
+    }
+
+    public void publishTrip(String token, Map<String, Object> map, DataCallback<Boolean> callback) {
+        apiService.publishTrip("Bearer " + (token != null ? token : ""), map).enqueue(new Callback<ResponseBody>() {
             @Override
             public void onResponse(Call<ResponseBody> call, Response<ResponseBody> response) {
-                if (response.isSuccessful()) {
-                    callback.onSuccess(true);
-                } else {
-                    String errorMsg = "Erro ao publicar (" + response.code() + ")";
-                    try {
-                        if (response.errorBody() != null) {
-                            errorMsg += ": " + response.errorBody().string();
-                        }
-                    } catch (Exception e) {
-                        e.printStackTrace();
-                    }
-                    callback.onError(errorMsg);
-                }
+                callback.onSuccess(response.isSuccessful());
             }
 
             @Override
             public void onFailure(Call<ResponseBody> call, Throwable t) {
-                callback.onError("Falha na ligação: " + t.getMessage());
+                callback.onError(t.getMessage());
+            }
+        });
+    }
+
+    public void fetchRequests(String token, String tripId, String passengerId, DataCallback<List<RideRequest>> callback) {
+        apiService.getRequests("Bearer " + (token != null ? token : ""), tripId, passengerId, null).enqueue(new Callback<List<RideRequest>>() {
+            @Override
+            public void onResponse(Call<List<RideRequest>> call, Response<List<RideRequest>> response) {
+                if (response.isSuccessful() && response.body() != null) {
+                    callback.onSuccess(response.body());
+                } else {
+                    callback.onSuccess(new ArrayList<>());
+                }
+            }
+
+            @Override
+            public void onFailure(Call<List<RideRequest>> call, Throwable t) {
+                callback.onSuccess(new ArrayList<>());
+            }
+        });
+    }
+
+    public void decideRideRequest(String token, String requestId, boolean accept, DataCallback<Boolean> callback) {
+        Map<String, Object> body = new HashMap<>();
+        body.put("request_id", requestId);
+        body.put("status", accept ? "ACCEPTED" : "REJECTED");
+        apiService.decideRideRequest("Bearer " + (token != null ? token : ""), body).enqueue(new Callback<ResponseBody>() {
+            @Override
+            public void onResponse(Call<ResponseBody> call, Response<ResponseBody> response) {
+                callback.onSuccess(response.isSuccessful());
+            }
+
+            @Override
+            public void onFailure(Call<ResponseBody> call, Throwable t) {
+                callback.onError(t.getMessage());
             }
         });
     }
