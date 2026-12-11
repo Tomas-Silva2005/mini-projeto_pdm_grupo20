@@ -1,5 +1,6 @@
 package pt.ubi.pdm.boleiasubi.ui.publish;
 
+import android.database.sqlite.SQLiteException;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Toast;
@@ -7,6 +8,8 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+
+import com.google.android.material.textfield.TextInputLayout;
 
 import org.maplibre.android.MapLibre;
 import org.maplibre.android.annotations.MarkerOptions;
@@ -18,12 +21,16 @@ import android.graphics.Color;
 import org.maplibre.android.maps.MapView;
 import org.maplibre.android.maps.MapLibreMap;
 
-import java.util.ArrayList;
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Locale;
 
 import pt.ubi.pdm.boleiasubi.R;
+import pt.ubi.pdm.boleiasubi.data.local.UserDatabaseHelper;
 import pt.ubi.pdm.boleiasubi.data.local.UserSessionManager;
+import pt.ubi.pdm.boleiasubi.data.model.UserProfile;
 import pt.ubi.pdm.boleiasubi.data.model.Trip;
 import pt.ubi.pdm.boleiasubi.data.remote.GeoRepository;
 import pt.ubi.pdm.boleiasubi.data.remote.LocationSearchResult;
@@ -211,7 +218,19 @@ public class PublishFragment extends Fragment {
         });
     }
 
+    private String resolveDriverName(UserSessionManager.AuthSession session) {
+        try (UserDatabaseHelper database = new UserDatabaseHelper(requireContext())) {
+            UserProfile profile = database.getUserProfile(session.email);
+            String localName = profile == null ? null : profile.getDisplayName();
+            if (localName != null) return localName;
+        } catch (SQLiteException unavailable) {
+            // The account name is still available when local storage cannot be read.
+        }
+        return session.displayName;
+    }
+
     private void publishTrip() {
+        binding.publishMessage.setVisibility(View.GONE);
         String originStr = binding.routeFields.origin.getText() != null ? binding.routeFields.origin.getText().toString().trim() : "";
         String destStr = binding.routeFields.destination.getText() != null ? binding.routeFields.destination.getText().toString().trim() : "";
         String meetingStr = binding.meeting.getText() != null ? binding.meeting.getText().toString().trim() : "";
@@ -220,30 +239,69 @@ public class PublishFragment extends Fragment {
         String seatsStr = binding.seats.getText() != null ? binding.seats.getText().toString().trim() : "";
         String priceStr = binding.price.getText() != null ? binding.price.getText().toString().trim() : "";
 
-        if (originStr.isEmpty() || destStr.isEmpty() || dateStr.isEmpty() || timeStr.isEmpty() || seatsStr.isEmpty() || priceStr.isEmpty()) {
-            Toast.makeText(requireContext(), "Preencha todos os campos obrigatórios.", Toast.LENGTH_SHORT).show();
+        boolean valid = requireField(binding.routeFields.originLayout, originStr);
+        valid &= requireField(binding.routeFields.destinationLayout, destStr);
+        valid &= requireField(binding.dateLayout, dateStr);
+        valid &= requireField(binding.timeLayout, timeStr);
+        valid &= requireField(binding.seatsLayout, seatsStr);
+        binding.priceLayout.setError(null);
+        if (!valid) return;
+
+        try {
+            LocalDate.parse(dateStr);
+        } catch (DateTimeParseException invalid) {
+            binding.dateLayout.setError(getString(R.string.date_invalid));
             return;
         }
 
-        int seats = 1;
+        try {
+            LocalTime.parse(timeStr);
+            if (timeStr.length() != 5) {
+                binding.timeLayout.setError(getString(R.string.trip_time_invalid));
+                return;
+            }
+        } catch (DateTimeParseException invalid) {
+            binding.timeLayout.setError(getString(R.string.trip_time_invalid));
+            return;
+        }
+
+        int seats;
         try {
             seats = Integer.parseInt(seatsStr);
-        } catch (NumberFormatException ignored) {}
+        } catch (NumberFormatException invalid) {
+            seats = 0;
+        }
+        if (seats <= 0) {
+            binding.seatsLayout.setError(getString(R.string.trip_seats_invalid));
+            return;
+        }
 
-        String userEmail = sessionManager.getLoggedInEmail();
+        String price = priceStr.replace(',', '.');
+        if (price.isEmpty()) {
+            price = "0";
+        } else if (!price.matches("[0-9]+(\\.[0-9]{1,2})?")) {
+            binding.priceLayout.setError(getString(R.string.trip_price_invalid));
+            return;
+        }
+
+        UserSessionManager.AuthSession session = sessionManager.getAuthSession();
+        if (session == null) {
+            Toast.makeText(requireContext(), R.string.trips_sign_in_again, Toast.LENGTH_SHORT).show();
+            return;
+        }
 
         Trip trip = new Trip(
                 null,
-                userEmail,
+                resolveDriverName(session),
                 "Engenharia Informática",
                 "5.0",
                 originStr,
                 destStr,
                 timeStr,
-                "",
+                null,
                 dateStr,
                 seats,
-                priceStr + " €",
+                price,
                 "Disponível",
                 meetingStr,
                 originLat,
@@ -253,9 +311,13 @@ public class PublishFragment extends Fragment {
                 calculatedRouteGeoJson
         );
 
-        supabaseRepository.publishTrip(trip, new SupabaseRepository.DataCallback<Boolean>() {
+        FragmentPublishBinding current = binding;
+        binding.btnPublishTrip.setEnabled(false);
+        supabaseRepository.publishTrip(session.accessToken, session.userId, session.email, trip, new SupabaseRepository.DataCallback<Boolean>() {
             @Override
             public void onSuccess(Boolean data) {
+                if (binding != current) return;
+                binding.btnPublishTrip.setEnabled(true);
                 Toast.makeText(requireContext(), "Boleia publicada com sucesso!", Toast.LENGTH_LONG).show();
                 binding.routeFields.origin.setText("");
                 binding.routeFields.destination.setText("");
@@ -270,9 +332,18 @@ public class PublishFragment extends Fragment {
 
             @Override
             public void onError(String error) {
-                Toast.makeText(requireContext(), error, Toast.LENGTH_SHORT).show();
+                if (binding != current) return;
+                binding.btnPublishTrip.setEnabled(true);
+                binding.publishMessage.setText(error);
+                binding.publishMessage.setVisibility(View.VISIBLE);
             }
         });
+    }
+
+    private boolean requireField(TextInputLayout field, String value) {
+        boolean present = !value.isEmpty();
+        field.setError(present ? null : getString(R.string.required_field));
+        return present;
     }
 
     @Override

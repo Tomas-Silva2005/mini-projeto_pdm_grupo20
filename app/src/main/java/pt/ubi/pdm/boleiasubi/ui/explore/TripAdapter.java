@@ -1,6 +1,8 @@
 package pt.ubi.pdm.boleiasubi.ui.explore;
 
 import android.content.Context;
+import android.text.TextUtils;
+import android.widget.TextView;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -9,9 +11,12 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.RecyclerView;
 
+import java.math.BigDecimal;
+import java.text.NumberFormat;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
+import java.util.Currency;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -51,11 +56,14 @@ public class TripAdapter extends RecyclerView.Adapter<TripAdapter.TripViewHolder
         Trip trip = trips.get(position);
         ItemTripBinding binding = holder.binding;
         Context context = binding.getRoot().getContext();
-        binding.tvDeparture.setText(trip.getDepartureTime());
-        binding.tvRoute.setText(context.getString(R.string.trip_route_format, trip.getOrigin(), trip.getDestination()));
-        binding.tvDate.setText(formatDate(context, trip));
-        binding.tvDriverName.setText(trip.getDriverName());
-        binding.tvPrice.setText(trip.getPrice());
+        setOptionalText(binding.tvDeparture, trip.getDepartureTime());
+        setOptionalText(binding.tvDate, formatDate(context, trip));
+        setRouteStop(binding.tvRoute, trip.getOrigin(), R.string.trip_card_origin_description);
+        setRouteStop(binding.tvDestination, trip.getDestination(), R.string.trip_card_destination_description);
+        String driverName = trip.getDriverName();
+        setOptionalText(binding.tvDriverName,
+                driverName == null ? context.getString(R.string.trip_driver_fallback) : driverName);
+        setOptionalText(binding.tvPrice, formatPrice(context, trip.getPrice()));
         int seats = seatsLeft.applyAsInt(trip);
         binding.tvSeats.setText(context.getResources().getQuantityString(R.plurals.seats_available, seats, seats));
 
@@ -65,6 +73,33 @@ public class TripAdapter extends RecyclerView.Adapter<TripAdapter.TripViewHolder
         binding.btnViewRequests.setVisibility(onRequests == null ? View.GONE : View.VISIBLE);
         binding.btnViewRequests.setOnClickListener(onRequests == null ? null : v -> onRequests.accept(trip));
         binding.getRoot().setOnClickListener(v -> onTrip.accept(trip));
+    }
+
+    private void setRouteStop(TextView view, @Nullable String value, int description) {
+        setOptionalText(view, value);
+        view.setContentDescription(TextUtils.isEmpty(value)
+                ? null : view.getContext().getString(description, value));
+    }
+
+    private void setOptionalText(TextView view, @Nullable String value) {
+        view.setText(value);
+        view.setVisibility(TextUtils.isEmpty(value) ? View.GONE : View.VISIBLE);
+    }
+
+    @Nullable
+    static String formatPrice(Context context, @Nullable String price) {
+        if (TextUtils.isEmpty(price)) return null;
+
+        try {
+            BigDecimal amount = new BigDecimal(price.replace("€", "").trim().replace(',', '.'));
+            if (amount.signum() == 0) return context.getString(R.string.trip_card_free);
+            NumberFormat format = NumberFormat.getCurrencyInstance(
+                    context.getResources().getConfiguration().getLocales().get(0));
+            format.setCurrency(Currency.getInstance("EUR"));
+            return format.format(amount);
+        } catch (NumberFormatException invalid) {
+            return price;
+        }
     }
 
     static String formatDate(Context context, Trip trip) {

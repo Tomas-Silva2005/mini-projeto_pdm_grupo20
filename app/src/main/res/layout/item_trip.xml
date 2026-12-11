@@ -2,18 +2,105 @@
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     style="@style/Boleias.Group"
-    android:clickable="true" android:focusable="true">
+    android:clickable="true"
+    android:focusable="true">
 
-    <LinearLayout style="@style/Boleias.GroupContent">
-        <TextView android:id="@+id/tv_departure" style="@style/Boleias.IconSection" app:drawableStartCompat="@drawable/ic_time" />
-        <TextView android:id="@+id/tv_route" style="@style/Boleias.Section" />
-        <TextView android:id="@+id/tv_date" style="@style/Boleias.Body" />
-        <TextView android:id="@+id/tv_driver_name" style="@style/Boleias.Body" />
-        <TextView android:id="@+id/tv_seats" style="@style/Boleias.Label" app:drawableStartCompat="@drawable/ic_seat" android:drawablePadding="@dimen/space_sm" app:drawableTint="@color/primary" />
+    <LinearLayout style="@style/Boleias.GroupContent" android:padding="0dp">
 
-        <TextView android:id="@+id/tv_price" style="@style/Boleias.Body" />
-        <TextView android:id="@+id/tv_status_badge" style="@style/Boleias.Notice" android:visibility="gone" />
-        <com.google.android.material.button.MaterialButton android:id="@+id/btn_view_requests" style="@style/Boleias.Secondary" android:text="@string/btn_view_requests" android:visibility="gone" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@color/blue_tint"
+            android:baselineAligned="false"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="@dimen/space_lg"
+            android:paddingVertical="@dimen/space_sm">
+
+            <TextView
+                android:id="@+id/tv_departure"
+                style="@style/Boleias.IconSection"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:textColor="@color/on_blue_tint"
+                app:drawableStartCompat="@drawable/ic_time"
+                app:drawableTint="@color/on_blue_tint" />
+
+            <TextView
+                android:id="@+id/tv_date"
+                style="@style/Boleias.Body"
+                android:layout_width="0dp"
+                android:layout_marginStart="@dimen/space_sm"
+                android:layout_weight="1"
+                android:gravity="end"
+                android:textColor="@color/on_blue_tint" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Boleias.GroupContent">
+
+            <TextView
+                android:id="@+id/tv_route"
+                style="@style/Boleias.TripStop"
+                app:drawableStartCompat="@drawable/bg_route_origin" />
+
+            <TextView
+                android:id="@+id/tv_destination"
+                style="@style/Boleias.TripStop"
+                android:layout_marginTop="@dimen/space_xs"
+                app:drawableStartCompat="@drawable/ic_location" />
+
+            <TextView
+                android:id="@+id/tv_driver_name"
+                style="@style/Boleias.Body"
+                android:layout_marginTop="@dimen/space_sm"
+                android:drawablePadding="@dimen/space_sm"
+                app:drawableStartCompat="@drawable/ic_person"
+                app:drawableTint="@color/text_secondary" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_md"
+                android:baselineAligned="false"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tv_seats"
+                    style="@style/Boleias.Body"
+                    android:layout_width="0dp"
+                    android:layout_weight="3"
+                    android:background="@drawable/bg_read_only"
+                    android:drawablePadding="@dimen/space_xs"
+                    android:gravity="center_vertical"
+                    android:padding="@dimen/space_sm"
+                    android:textColor="@color/on_blue_tint"
+                    app:drawableStartCompat="@drawable/ic_seat"
+                    app:drawableTint="@color/on_blue_tint" />
+
+                <TextView
+                    android:id="@+id/tv_price"
+                    style="@style/Boleias.Body"
+                    android:layout_width="0dp"
+                    android:layout_marginStart="@dimen/space_sm"
+                    android:layout_weight="2"
+                    android:gravity="end"
+                    android:textColor="@color/text_primary"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tv_status_badge"
+                style="@style/Boleias.Notice"
+                android:visibility="gone" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_view_requests"
+                style="@style/Boleias.Secondary"
+                android:text="@string/btn_view_requests"
+                android:visibility="gone" />
+        </LinearLayout>
+
     </LinearLayout>
 
 </com.google.android.material.card.MaterialCardView>

@@ -18,62 +18,123 @@
             app:layout_constraintTop_toTopOf="parent">
             <com.google.android.material.button.MaterialButton android:id="@+id/btn_back" style="@style/Boleias.Back" android:text="@string/go_back" app:icon="@drawable/ic_arrow_back" />
 
-            <TextView style="@style/Boleias.Title" android:text="@string/trip_details_title" />
+            <com.google.android.material.card.MaterialCardView style="@style/Boleias.HeroPanel">
+                <LinearLayout style="@style/Boleias.HeroContent">
+                    <TextView style="@style/Boleias.HeroTitle" android:text="@string/trip_details_title" />
+                    <androidx.appcompat.widget.AppCompatImageView
+                        style="@style/Boleias.HeroIcon"
+                        android:importantForAccessibility="no"
+                        app:srcCompat="@drawable/ic_car" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
-            <com.google.android.material.card.MaterialCardView
-                style="@style/Boleias.Group">
+            <com.google.android.material.card.MaterialCardView style="@style/Boleias.Group">
 
-                <LinearLayout style="@style/Boleias.GroupContent">
+                <LinearLayout style="@style/Boleias.GroupContent" android:padding="0dp">
 
-                    <com.google.android.material.card.MaterialCardView
-                        android:id="@+id/map_card"
-                        android:layout_width="match_parent"
-                        android:layout_height="200dp"
-                        android:clickable="true"
-                        android:focusable="true"
-                        app:cardCornerRadius="12dp"
-                        app:cardElevation="2dp">
+                    <TextView
+                        style="@style/Boleias.FormSectionHeader"
+                        android:text="@string/route_section"
+                        app:drawableStartCompat="@drawable/ic_location" />
 
-                        <FrameLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent">
+                    <LinearLayout style="@style/Boleias.GroupContent">
+
+                        <TextView
+                            android:id="@+id/route"
+                            style="@style/Boleias.TripStop"
+                            tools:text="Covilhã → Fundão" />
+
+                        <TextView
+                            android:id="@+id/schedule"
+                            style="@style/Boleias.Notice"
+                            android:drawablePadding="@dimen/space_sm"
+                            android:gravity="center_vertical"
+                            android:textStyle="bold"
+                            app:drawableStartCompat="@drawable/ic_time"
+                            app:drawableTint="@color/on_blue_tint"
+                            tools:text="Data: 2026-12-15 | Saída: 18:30" />
+
+                        <TextView
+                            style="@style/Boleias.Label"
+                            android:text="@string/meeting_point_label" />
+
+                        <TextView
+                            android:id="@+id/meeting_point"
+                            style="@style/Boleias.Body"
+                            android:layout_marginTop="@dimen/space_xs"
+                            tools:text="Entrada principal da estação" />
+
+                        <com.google.android.material.card.MaterialCardView
+                            android:id="@+id/map_card"
+                            style="@style/Boleias.Group"
+                            android:layout_height="200dp"
+                            app:cardElevation="0dp">
 
                             <org.maplibre.android.maps.MapView
                                 android:id="@+id/map_view"
                                 android:layout_width="match_parent"
                                 android:layout_height="match_parent" />
+                        </com.google.android.material.card.MaterialCardView>
 
-                            <com.google.android.material.button.MaterialButton
-                                android:id="@+id/btn_expand_map"
-                                style="@style/Boleias.Back"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_gravity="top|end"
-                                android:layout_margin="8dp"
-                                android:backgroundTint="#CC000000"
-                                android:text="Expandir Mapa"
-                                android:textColor="@color/white"
-                                app:icon="@drawable/ic_explore"
-                                app:iconTint="@color/white" />
-                        </FrameLayout>
-                    </com.google.android.material.card.MaterialCardView>
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btn_expand_map"
+                            style="@style/Boleias.Secondary"
+                            android:text="@string/route_expand_map"
+                            app:icon="@drawable/ic_explore"
+                            app:iconGravity="textStart" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
 
-                    <TextView android:id="@+id/schedule" style="@style/Boleias.IconSection" app:drawableStartCompat="@drawable/ic_time" />
+            <com.google.android.material.card.MaterialCardView style="@style/Boleias.Group">
 
-                    <TextView android:id="@+id/route" style="@style/Boleias.Title" />
+                <LinearLayout style="@style/Boleias.GroupContent" android:padding="0dp">
 
-                    <TextView style="@style/Boleias.Label" android:text="@string/driver_section" />
+                    <TextView
+                        style="@style/Boleias.FormSectionHeader"
+                        android:text="@string/trip_details_booking_title"
+                        app:drawableStartCompat="@drawable/ic_person" />
 
-                    <TextView android:id="@+id/driver" style="@style/Boleias.Body" />
+                    <LinearLayout style="@style/Boleias.GroupContent">
 
-                    <TextView style="@style/Boleias.Label" android:text="@string/meeting_point_label" />
+                        <TextView
+                            android:id="@+id/driver"
+                            style="@style/Boleias.TripStop"
+                            app:drawableStartCompat="@drawable/ic_person"
+                            tools:text="Inês Martins" />
 
-                    <TextView android:id="@+id/meeting_point" style="@style/Boleias.Body" />
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="@dimen/space_md"
+                            android:baselineAligned="false"
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
 
-                    <TextView android:id="@+id/seats" style="@style/Boleias.Notice" />
+                            <TextView
+                                android:id="@+id/seats"
+                                style="@style/Boleias.Notice"
+                                android:layout_width="0dp"
+                                android:layout_marginTop="0dp"
+                                android:layout_weight="3"
+                                android:drawablePadding="@dimen/space_xs"
+                                android:gravity="center_vertical"
+                                app:drawableStartCompat="@drawable/ic_seat"
+                                app:drawableTint="@color/on_blue_tint"
+                                tools:text="2 lugares disponíveis" />
 
-                    <TextView android:id="@+id/price" style="@style/Boleias.Body" />
-
+                            <TextView
+                                android:id="@+id/price"
+                                style="@style/Boleias.Body"
+                                android:layout_width="0dp"
+                                android:layout_marginStart="@dimen/space_sm"
+                                android:layout_weight="2"
+                                android:gravity="end"
+                                android:textColor="@color/text_primary"
+                                android:textStyle="bold"
+                                tools:text="2,50 €" />
+                        </LinearLayout>
+                    </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 

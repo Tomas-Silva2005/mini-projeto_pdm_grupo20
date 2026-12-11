@@ -21,9 +21,17 @@ public interface SupabaseApiService {
     class AuthBody {
         private String email;
         private String password;
+        private final Map<String, String> data;
+
         public AuthBody(String email, String password) {
+            this(email, password, null);
+        }
+
+        public AuthBody(String email, String password, String displayName) {
             this.email = email;
             this.password = password;
+            this.data = displayName == null
+                    ? null : java.util.Collections.singletonMap("name", displayName);
         }
     }
 
@@ -63,6 +71,10 @@ public interface SupabaseApiService {
 
     @GET("users")
     Call<List<UserProfile>> getUserProfile(@Query(value = "email_hash", encoded = true) String emailHashEq);
+
+    @GET("users?select=name&limit=1")
+    Call<List<UserProfile>> getOwnProfileName(
+            @Header("Authorization") String authorization, @Query("email_hash") String emailHashEq);
 
     @POST("users")
     Call<ResponseBody> createUserProfile(@Body UserProfile user);

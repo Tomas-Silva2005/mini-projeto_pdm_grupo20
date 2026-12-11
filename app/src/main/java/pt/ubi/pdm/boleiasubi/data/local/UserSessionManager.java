@@ -16,10 +16,14 @@ public class UserSessionManager {
     public static final class AuthSession {
         public final String accessToken;
         public final String userId;
+        public final String email;
+        public final String displayName;
 
-        private AuthSession(String accessToken, String userId) {
+        private AuthSession(String accessToken, String userId, String email, String displayName) {
             this.accessToken = accessToken;
             this.userId = userId;
+            this.email = email;
+            this.displayName = displayName;
         }
     }
 
@@ -54,9 +58,9 @@ public class UserSessionManager {
         return sharedPreferences.getString(KEY_LOGGED_IN_EMAIL, null);
     }
 
-    public void saveAuthSession(String email, String accessToken, String userId) {
+    public void saveAuthSession(String email, String accessToken, String userId, String displayName) {
         saveLoggedInEmail(email);
-        authSession = new AuthSession(accessToken, userId);
+        authSession = new AuthSession(accessToken, userId, email, displayName);
     }
 
     public AuthSession getAuthSession() {
