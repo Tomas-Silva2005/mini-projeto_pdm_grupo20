@@ -153,6 +153,25 @@ public class SupabaseRepository {
         }
     }
 
+    public void findMatchingTrips(double originLat, double originLon, double destLat, double destLon, String date, DataCallback<List<Trip>> callback) {
+        SupabaseApiService.RpcMatchingParams params = new SupabaseApiService.RpcMatchingParams(originLat, originLon, destLat, destLon, 3000.0, date);
+        apiService.findMatchingTrips(params).enqueue(new Callback<List<Trip>>() {
+            @Override
+            public void onResponse(Call<List<Trip>> call, Response<List<Trip>> response) {
+                if (response.isSuccessful() && response.body() != null && !response.body().isEmpty()) {
+                    callback.onSuccess(response.body());
+                } else {
+                    fetchTrips(callback);
+                }
+            }
+
+            @Override
+            public void onFailure(Call<List<Trip>> call, Throwable t) {
+                fetchTrips(callback);
+            }
+        });
+    }
+
     public void fetchTrips(DataCallback<List<Trip>> callback) {
         apiService.getTrips().enqueue(new Callback<List<Trip>>() {
             @Override
@@ -178,7 +197,15 @@ public class SupabaseRepository {
                 if (response.isSuccessful()) {
                     callback.onSuccess(true);
                 } else {
-                    callback.onError("Erro ao publicar viagem: " + response.code());
+                    String errorMsg = "Erro ao publicar (" + response.code() + ")";
+                    try {
+                        if (response.errorBody() != null) {
+                            errorMsg += ": " + response.errorBody().string();
+                        }
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                    }
+                    callback.onError(errorMsg);
                 }
             }
 

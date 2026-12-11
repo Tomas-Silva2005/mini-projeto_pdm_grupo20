@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:clipToPadding="false"
@@ -24,11 +25,38 @@
 
                 <LinearLayout style="@style/Boleias.GroupContent">
 
-                    <ImageView
-                        style="@style/Boleias.ScreenIcon"
-                        android:importantForAccessibility="no"
-                        android:src="@drawable/ic_location"
-                        app:tint="@color/on_blue_tint" />
+                    <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/map_card"
+                        android:layout_width="match_parent"
+                        android:layout_height="200dp"
+                        android:clickable="true"
+                        android:focusable="true"
+                        app:cardCornerRadius="12dp"
+                        app:cardElevation="2dp">
+
+                        <FrameLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent">
+
+                            <org.maplibre.android.maps.MapView
+                                android:id="@+id/map_view"
+                                android:layout_width="match_parent"
+                                android:layout_height="match_parent" />
+
+                            <com.google.android.material.button.MaterialButton
+                                android:id="@+id/btn_expand_map"
+                                style="@style/Boleias.Back"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_gravity="top|end"
+                                android:layout_margin="8dp"
+                                android:backgroundTint="#CC000000"
+                                android:text="Expandir Mapa"
+                                android:textColor="@color/white"
+                                app:icon="@drawable/ic_explore"
+                                app:iconTint="@color/white" />
+                        </FrameLayout>
+                    </com.google.android.material.card.MaterialCardView>
 
                     <TextView android:id="@+id/schedule" style="@style/Boleias.IconSection" app:drawableStartCompat="@drawable/ic_time" />
 
@@ -49,9 +77,8 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <com.google.android.material.button.MaterialButton android:id="@+id/btn_request_seat" style="@style/Boleias.Primary" android:text="@string/btn_request_seat" android:enabled="false" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/btn_request_seat" style="@style/Boleias.Primary" android:text="@string/btn_request_seat" android:enabled="true" />
 
-            <TextView android:id="@+id/message" style="@style/Boleias.Notice" android:text="@string/trip_unavailable" android:accessibilityLiveRegion="polite" />
         </LinearLayout>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
