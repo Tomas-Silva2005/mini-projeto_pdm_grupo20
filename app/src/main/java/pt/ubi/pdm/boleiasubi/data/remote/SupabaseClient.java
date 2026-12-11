@@ -3,7 +3,6 @@ package pt.ubi.pdm.boleiasubi.data.remote;
 import java.util.concurrent.TimeUnit;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
-import okhttp3.logging.HttpLoggingInterceptor;
 import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 
@@ -15,9 +14,6 @@ public class SupabaseClient {
 
     public static Retrofit getClient() {
         if (retrofit == null) {
-            HttpLoggingInterceptor logging = new HttpLoggingInterceptor();
-            logging.setLevel(HttpLoggingInterceptor.Level.BODY);
-
             OkHttpClient client = new OkHttpClient.Builder()
                     .connectTimeout(30, TimeUnit.SECONDS)
                     .readTimeout(30, TimeUnit.SECONDS)
@@ -26,14 +22,18 @@ public class SupabaseClient {
                         Request original = chain.request();
                         Request request = original.newBuilder()
                                 .header("apikey", SUPABASE_ANON_KEY)
-                                .header("Authorization", "Bearer " + SUPABASE_ANON_KEY)
                                 .header("Content-Type", "application/json")
-                                .header("Prefer", "return=representation")
                                 .method(original.method(), original.body())
                                 .build();
-                        return chain.proceed(request);
+                        Request.Builder authenticated = request.newBuilder();
+                        if (original.header("Authorization") == null) {
+                            authenticated.header("Authorization", "Bearer " + SUPABASE_ANON_KEY);
+                        }
+                        if (original.header("Prefer") == null) {
+                            authenticated.header("Prefer", "return=representation");
+                        }
+                        return chain.proceed(authenticated.build());
                     })
-                    .addInterceptor(logging)
                     .build();
 
             retrofit = new Retrofit.Builder()

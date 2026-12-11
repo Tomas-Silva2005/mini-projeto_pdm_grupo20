@@ -1,6 +1,8 @@
 package pt.ubi.pdm.boleiasubi.data.remote;
 
 import java.util.List;
+import java.util.Map;
+import com.google.gson.JsonObject;
 import okhttp3.ResponseBody;
 import pt.ubi.pdm.boleiasubi.data.model.Trip;
 import pt.ubi.pdm.boleiasubi.data.model.UserProfile;
@@ -8,6 +10,8 @@ import pt.ubi.pdm.boleiasubi.data.model.RideRequest;
 import retrofit2.Call;
 import retrofit2.http.Body;
 import retrofit2.http.GET;
+import retrofit2.http.Header;
+import retrofit2.http.Headers;
 import retrofit2.http.POST;
 import retrofit2.http.Query;
 import retrofit2.http.Url;
@@ -64,14 +68,26 @@ public interface SupabaseApiService {
     Call<ResponseBody> createUserProfile(@Body UserProfile user);
 
     @GET("trips")
-    Call<List<Trip>> getTrips();
+    Call<List<Trip>> getTrips(@Header("Authorization") String authorization);
 
+    @POST("../../auth/v1/token?grant_type=password")
+    Call<JsonObject> signIn(@Body AuthBody body);
+
+    @Headers("Prefer: return=minimal")
     @POST("trips")
-    Call<ResponseBody> publishTrip(@Body Trip trip);
+    Call<ResponseBody> publishTrip(@Header("Authorization") String authorization, @Body Map<String, Object> trip);
 
     @GET("ride_requests")
-    Call<List<RideRequest>> getRequestsForTrip(@Query("trip_id") String tripId);
+    Call<List<RideRequest>> getRequests(
+            @Header("Authorization") String authorization,
+            @Query("trip_id") String tripFilter,
+            @Query("passenger_id") String passengerFilter,
+            @Query("order") String order);
 
-    @POST("ride_requests")
-    Call<ResponseBody> createRideRequest(@Body RideRequest request);
+    @POST("rpc/request_ride")
+    Call<ResponseBody> requestRide(@Header("Authorization") String authorization, @Body Map<String, Object> body);
+
+    @POST("rpc/decide_ride_request")
+    Call<ResponseBody> decideRideRequest(@Header("Authorization") String authorization, @Body Map<String, Object> body);
 }
+

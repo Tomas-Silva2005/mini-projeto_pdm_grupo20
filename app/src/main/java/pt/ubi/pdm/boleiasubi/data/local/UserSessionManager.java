@@ -11,6 +11,18 @@ public class UserSessionManager {
     private static final String PREF_NAME = "boleias_ubi_secure_session";
     private static final String KEY_LOGGED_IN_EMAIL = "logged_in_email";
 
+    private static volatile AuthSession authSession;
+
+    public static final class AuthSession {
+        public final String accessToken;
+        public final String userId;
+
+        private AuthSession(String accessToken, String userId) {
+            this.accessToken = accessToken;
+            this.userId = userId;
+        }
+    }
+
     private final SharedPreferences sharedPreferences;
 
     public UserSessionManager(Context context) {
@@ -42,7 +54,17 @@ public class UserSessionManager {
         return sharedPreferences.getString(KEY_LOGGED_IN_EMAIL, null);
     }
 
+    public void saveAuthSession(String email, String accessToken, String userId) {
+        saveLoggedInEmail(email);
+        authSession = new AuthSession(accessToken, userId);
+    }
+
+    public AuthSession getAuthSession() {
+        return authSession;
+    }
+
     public void logout() {
+        authSession = null;
         sharedPreferences.edit().remove(KEY_LOGGED_IN_EMAIL).apply();
     }
 }

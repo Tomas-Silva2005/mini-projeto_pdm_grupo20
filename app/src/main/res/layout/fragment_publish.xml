@@ -50,52 +50,6 @@
                             android:id="@+id/route_fields"
                             layout="@layout/fields_route" />
 
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btn_calculate_route"
-                            style="@style/Boleias.Secondary"
-                            android:text="Calcular Percurso no Mapa"
-                            app:icon="@drawable/ic_explore" />
-
-                        <com.google.android.material.card.MaterialCardView
-                            android:id="@+id/map_card"
-                            android:layout_width="match_parent"
-                            android:layout_height="220dp"
-                            android:clickable="true"
-                            android:focusable="true"
-                            android:visibility="gone"
-                            app:cardCornerRadius="12dp"
-                            app:cardElevation="2dp">
-
-                            <FrameLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="match_parent">
-
-                                <org.maplibre.android.maps.MapView
-                                    android:id="@+id/map_view"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="match_parent" />
-
-                                <com.google.android.material.button.MaterialButton
-                                    android:id="@+id/btn_expand_map"
-                                    style="@style/Boleias.Back"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:layout_gravity="top|end"
-                                    android:layout_margin="8dp"
-                                    android:backgroundTint="#CC000000"
-                                    android:text="Expandir Mapa"
-                                    android:textColor="@color/white"
-                                    app:icon="@drawable/ic_explore"
-                                    app:iconTint="@color/white" />
-                            </FrameLayout>
-                        </com.google.android.material.card.MaterialCardView>
-
-                        <TextView
-                            android:id="@+id/tv_route_info"
-                            style="@style/Boleias.Body"
-                            android:visibility="gone"
-                            tools:text="Distância: 15.4 km | Tempo estimado: 18 min" />
-
                         <com.google.android.material.textfield.TextInputLayout
                             android:id="@+id/meeting_layout"
                             style="@style/Boleias.Field"
@@ -157,9 +111,15 @@
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_publish_trip"
                 style="@style/Boleias.Primary"
-                android:enabled="true"
                 android:text="@string/btn_publish_trip" />
 
+            <TextView
+                style="@style/Boleias.Notice"
+                android:drawablePadding="@dimen/space_sm"
+                android:gravity="center_vertical"
+                android:id="@+id/publish_message"
+                android:accessibilityLiveRegion="polite"
+                app:drawableTint="@color/on_blue_tint" />
         </LinearLayout>
 
     </androidx.constraintlayout.widget.ConstraintLayout>

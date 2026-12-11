@@ -5,6 +5,7 @@ import pt.ubi.pdm.boleiasubi.data.local.UserSessionManager;
 
 import android.app.Application;
 import android.util.Patterns;
+import com.google.gson.JsonObject;
 
 import androidx.annotation.NonNull;
 import androidx.lifecycle.AndroidViewModel;
@@ -76,10 +77,11 @@ public class AuthViewModel extends AndroidViewModel {
 
         authState.setValue(new AuthState(AuthStatus.LOADING, null));
 
-        supabaseRepository.loginUser(email.trim(), password, new SupabaseRepository.DataCallback<Boolean>() {
+        supabaseRepository.loginUser(email.trim(), password, new SupabaseRepository.DataCallback<JsonObject>() {
             @Override
-            public void onSuccess(Boolean data) {
-                sessionManager.saveLoggedInEmail(email.trim());
+            public void onSuccess(JsonObject data) {
+                sessionManager.saveAuthSession(email.trim(), data.get("access_token").getAsString(),
+                        data.getAsJsonObject("user").get("id").getAsString());
                 authState.setValue(new AuthState(AuthStatus.SUCCESS, null));
             }
 

@@ -151,4 +151,12 @@
         <item quantity="one">%d pedido pendente</item>
         <item quantity="other">%d pedidos pendentes</item>
     </plurals>
+    <string name="trips_loading">A carregar viagens…</string>
+    <string name="trip_publishing">A publicar viagem…</string>
+    <string name="trip_published_live">Viagem publicada.</string>
+    <string name="trip_publish_required">Preenche a partida, o destino e o ponto de encontro com a sessão iniciada.</string>
+    <string name="trip_publish_invalid">Verifica os formatos da data e da hora, o número de lugares e a contribuição.</string>
+    <string name="trips_sign_in_again">Volta a iniciar sessão para consultar as viagens.</string>
+    <string name="ride_request_sent">Pedido enviado.</string>
+    <string name="trip_price_format">Contribuição: %1$s €</string>
 </resources>
