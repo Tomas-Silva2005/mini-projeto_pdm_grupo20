@@ -82,7 +82,12 @@ public class TripDetailsFragment extends Fragment {
     }
 
     private void setupTripDetailsView() {
-        supabaseRepository.fetchTrips(new SupabaseRepository.DataCallback<List<Trip>>() {
+        UserSessionManager.AuthSession session = sessionManager.getAuthSession();
+        if (session == null) {
+            Toast.makeText(requireContext(), R.string.trips_sign_in_again, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        supabaseRepository.fetchTrips(session.accessToken, new SupabaseRepository.DataCallback<List<Trip>>() {
             @Override
             public void onSuccess(List<Trip> trips) {
                 Trip matched = null;
@@ -104,10 +109,11 @@ public class TripDetailsFragment extends Fragment {
                     currentRouteTitle = (matched.getOrigin() != null ? matched.getOrigin() : "Origem") + " ➔ " + (matched.getDestination() != null ? matched.getDestination() : "Destino");
                     binding.route.setText(currentRouteTitle);
                     binding.schedule.setText("Data: " + (matched.getDate() != null ? matched.getDate() : "HOJE") + " | Saída: " + (matched.getDepartureTime() != null ? matched.getDepartureTime() : "18:30"));
-                    binding.driver.setText((matched.getDriverName() != null ? matched.getDriverName() : "Condutor UBI") + " (" + (matched.getDriverCourse() != null ? matched.getDriverCourse() : "Engenharia Informática") + ")");
+                    String driverName = matched.getDriverName();
+                    binding.driver.setText(driverName == null ? getString(R.string.trip_driver_fallback) : driverName);
                     binding.meetingPoint.setText(matched.getMeetingPoint() != null && !matched.getMeetingPoint().isEmpty() ? matched.getMeetingPoint() : "Ponto de Encontro Padrão (Neutro e Público)");
                     binding.seats.setText(matched.getAvailableSeats() + " lugares disponíveis");
-                    binding.price.setText("Preço: " + (matched.getPrice() != null ? matched.getPrice() : "2.50 €"));
+                    binding.price.setText(TripAdapter.formatPrice(requireContext(), matched.getPrice()));
 
                     if (matched.getOriginLat() != null && matched.getOriginLon() != null && matched.getDestinationLat() != null && matched.getDestinationLon() != null) {
                         currentOrigLat = matched.getOriginLat();

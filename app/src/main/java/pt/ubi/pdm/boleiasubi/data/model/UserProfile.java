@@ -41,6 +41,16 @@ public class UserProfile {
     }
 
     public String getName() { return EncryptionManager.decrypt(name); }
+
+    public String getDisplayName() {
+        String displayName = getName();
+        if (displayName == null || displayName.trim().isEmpty() || displayName.contains("@")) return null;
+        // A profile encrypted on another device can come back as the original ciphertext.
+        if (displayName.equals(name) && name.length() >= 40 && name.matches("[A-Za-z0-9+/]+={0,2}")) {
+            return null;
+        }
+        return displayName.trim();
+    }
     public String getEmail() { return EncryptionManager.decrypt(email); }
     public String getEmailHash() { return emailHash; }
     public String getPasswordHash() { return passwordHash; }

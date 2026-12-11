@@ -7,8 +7,8 @@
 
     <View
         android:id="@+id/route_origin_marker"
-        android:layout_width="12dp"
-        android:layout_height="12dp"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
         android:background="@drawable/bg_route_origin"
         android:importantForAccessibility="no"
         app:layout_constraintBottom_toBottomOf="@id/origin_layout"
@@ -41,7 +41,7 @@
         android:id="@+id/origin_layout"
         style="@style/Boleias.Field"
         android:layout_width="0dp"
-        android:layout_marginStart="@dimen/space_md"
+        android:layout_marginStart="@dimen/space_sm"
         android:layout_marginTop="0dp"
         android:hint="@string/origin_label"
         app:layout_constraintEnd_toEndOf="parent"
@@ -50,6 +50,7 @@
 
         <com.google.android.material.textfield.MaterialAutoCompleteTextView
             android:id="@+id/origin"
+            style="@style/Widget.Material3.AutoCompleteTextView.OutlinedBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:completionThreshold="2"
@@ -60,7 +61,7 @@
         android:id="@+id/destination_layout"
         style="@style/Boleias.Field"
         android:layout_width="0dp"
-        android:layout_marginStart="@dimen/space_md"
+        android:layout_marginStart="@dimen/space_sm"
         android:hint="@string/destination_label"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toEndOf="@id/route_destination_marker"
@@ -68,6 +69,7 @@
 
         <com.google.android.material.textfield.MaterialAutoCompleteTextView
             android:id="@+id/destination"
+            style="@style/Widget.Material3.AutoCompleteTextView.OutlinedBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:completionThreshold="2"

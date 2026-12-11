@@ -12,9 +12,14 @@ import androidx.fragment.app.Fragment;
 import androidx.navigation.fragment.NavHostFragment;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
+import pt.ubi.pdm.boleiasubi.data.local.UserSessionManager;
 
 import pt.ubi.pdm.boleiasubi.R;
 import pt.ubi.pdm.boleiasubi.data.model.Trip;
@@ -26,6 +31,7 @@ import pt.ubi.pdm.boleiasubi.databinding.FragmentExploreBinding;
 public class ExploreFragment extends Fragment {
 
     private FragmentExploreBinding binding;
+    private int searchVersion;
     private GeoRepository geoRepository;
     private SupabaseRepository supabaseRepository;
 
@@ -53,35 +59,17 @@ public class ExploreFragment extends Fragment {
         AddressAutocompleteHelper.setupAutocomplete(requireContext(), binding.routeFields.origin, geoRepository, null);
         AddressAutocompleteHelper.setupAutocomplete(requireContext(), binding.routeFields.destination, geoRepository, null);
 
-        // Carregar todas as viagens ativas inicialmente
-        loadInitialTrips();
     }
 
-    private void loadInitialTrips() {
-        supabaseRepository.fetchTrips(new SupabaseRepository.DataCallback<List<Trip>>() {
-            @Override
-            public void onSuccess(List<Trip> trips) {
-                if (trips == null || trips.isEmpty()) {
-                    binding.emptyResults.setVisibility(View.VISIBLE);
-                    binding.results.setVisibility(View.GONE);
-                } else {
-                    binding.emptyResults.setVisibility(View.GONE);
-                    binding.results.setVisibility(View.VISIBLE);
-                    setupAdapter(trips);
-                }
-            }
-
-            @Override
-            public void onError(String error) {
-                binding.emptyResults.setVisibility(View.VISIBLE);
-                binding.results.setVisibility(View.GONE);
-            }
-        });
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (binding != null) performTextSearch(binding.getRoot());
     }
 
     private void performTextSearch(View view) {
-        String originStr = binding.routeFields.origin.getText() != null ? binding.routeFields.origin.getText().toString().trim().toLowerCase() : "";
-        String destStr = binding.routeFields.destination.getText() != null ? binding.routeFields.destination.getText().toString().trim().toLowerCase() : "";
+        String originStr = binding.routeFields.origin.getText() != null ? binding.routeFields.origin.getText().toString().trim().toLowerCase(Locale.ROOT) : "";
+        String destStr = binding.routeFields.destination.getText() != null ? binding.routeFields.destination.getText().toString().trim().toLowerCase(Locale.ROOT) : "";
         String dateStr = binding.date.getText() != null ? binding.date.getText().toString().trim() : "";
 
         if (!dateStr.isEmpty()) {
@@ -99,9 +87,20 @@ public class ExploreFragment extends Fragment {
             insets.hide(WindowInsetsCompat.Type.ime());
         }
 
-        supabaseRepository.fetchTrips(new SupabaseRepository.DataCallback<List<Trip>>() {
+        FragmentExploreBinding current = binding;
+        int version = ++searchVersion;
+        UserSessionManager.AuthSession session = new UserSessionManager(requireContext()).getAuthSession();
+        if (session == null) {
+            binding.emptyResults.setText(R.string.trips_sign_in_again);
+            binding.emptyResults.setVisibility(View.VISIBLE);
+            binding.results.setVisibility(View.GONE);
+            return;
+        }
+        supabaseRepository.fetchTrips(session.accessToken, new SupabaseRepository.DataCallback<List<Trip>>() {
             @Override
             public void onSuccess(List<Trip> allTrips) {
+                if (binding != current || version != searchVersion) return;
+                binding.emptyResults.setText(R.string.explore_empty_normal);
                 if (allTrips == null || allTrips.isEmpty()) {
                     binding.emptyResults.setVisibility(View.VISIBLE);
                     binding.results.setVisibility(View.GONE);
@@ -110,15 +109,15 @@ public class ExploreFragment extends Fragment {
 
                 List<Trip> filtered = new ArrayList<>();
                 for (Trip trip : allTrips) {
-                    String orig = trip.getOrigin() != null ? trip.getOrigin().toLowerCase() : "";
-                    String dest = trip.getDestination() != null ? trip.getDestination().toLowerCase() : "";
+                    String orig = trip.getOrigin() != null ? trip.getOrigin().toLowerCase(Locale.ROOT) : "";
+                    String dest = trip.getDestination() != null ? trip.getDestination().toLowerCase(Locale.ROOT) : "";
                     String tripDate = trip.getDate() != null ? trip.getDate() : "";
 
                     boolean matchOrigin = originStr.isEmpty() || orig.contains(originStr);
                     boolean matchDest = destStr.isEmpty() || dest.contains(destStr);
                     boolean matchDate = dateStr.isEmpty() || tripDate.contains(dateStr);
 
-                    if (matchOrigin && matchDest && matchDate) {
+                    if (trip.getAvailableSeats() > 0 && matchOrigin && matchDest && matchDate) {
                         filtered.add(trip);
                     }
                 }
@@ -129,26 +128,53 @@ public class ExploreFragment extends Fragment {
                 } else {
                     binding.emptyResults.setVisibility(View.GONE);
                     binding.results.setVisibility(View.VISIBLE);
+                    sortByDeparture(filtered);
                     setupAdapter(filtered);
                 }
             }
 
             @Override
             public void onError(String error) {
+                if (binding != current || version != searchVersion) return;
+                binding.emptyResults.setText(error);
                 binding.emptyResults.setVisibility(View.VISIBLE);
                 binding.results.setVisibility(View.GONE);
             }
         });
     }
 
+    private void sortByDeparture(List<Trip> trips) {
+        LocalDateTime now = LocalDateTime.now();
+        Comparator<LocalDateTime> departureOrder = Comparator
+                .comparing((LocalDateTime departure) -> departure.isBefore(now))
+                .thenComparing(Comparator.naturalOrder());
+        trips.sort(Comparator.comparing(this::departureOf, Comparator.nullsLast(departureOrder)));
+    }
+
+    @Nullable
+    private LocalDateTime departureOf(Trip trip) {
+        String date = trip.getDate();
+        String time = trip.getDepartureTime();
+        if (date == null || time == null) return null;
+
+        String clock = time.trim();
+        if (clock.indexOf(':') == 1) clock = "0" + clock;
+        try {
+            return LocalDateTime.of(LocalDate.parse(date.trim()), LocalTime.parse(clock));
+        } catch (DateTimeParseException invalid) {
+            return null;
+        }
+    }
+
     private void setupAdapter(List<Trip> trips) {
         TripAdapter adapter = new TripAdapter(
                 trips,
                 Trip::getAvailableSeats,
-                Trip::getStatus,
+                trip -> null,
                 trip -> {
                     Bundle args = new Bundle();
-                    args.putString("tripId", trip.getId() != null ? trip.getId() : "1");
+                    if (trip.getId() == null) return;
+                    args.putString("tripId", trip.getId());
                     NavHostFragment.findNavController(this).navigate(R.id.tripDetailsFragment, args);
                 },
                 null

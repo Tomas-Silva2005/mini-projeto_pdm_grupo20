@@ -205,4 +205,13 @@
         <item name="android:scaleType">centerInside</item>
         <item name="tint">@color/on_blue_tint</item>
     </style>
+
+    <style name="Boleias.TripStop" parent="Boleias.Body">
+        <item name="android:drawablePadding">@dimen/space_sm</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="drawableTint">@color/primary</item>
+    </style>
 </resources>

@@ -62,6 +62,7 @@
 
     <!-- Trip Details -->
     <string name="trip_details_title">Detalhes da viagem</string>
+    <string name="trip_details_booking_title">Condutor e lugares</string>
     <string name="driver_section">Condutor</string>
     <string name="route_section">Percurso</string>
     <string name="meeting_point_label">Ponto de encontro</string>
@@ -159,4 +160,13 @@
     <string name="trips_sign_in_again">Volta a iniciar sessão para consultar as viagens.</string>
     <string name="ride_request_sent">Pedido enviado.</string>
     <string name="trip_price_format">Contribuição: %1$s €</string>
+    <string name="route_expand_map">Expandir mapa</string>
+    <string name="route_calculate">Calcular percurso no mapa</string>
+    <string name="trip_card_origin_description">Partida: %1$s</string>
+    <string name="trip_card_destination_description">Destino: %1$s</string>
+    <string name="trip_card_free">Grátis</string>
+    <string name="trip_driver_fallback">Condutor UBI</string>
+    <string name="trip_time_invalid">Indica a hora no formato HH:MM.</string>
+    <string name="trip_seats_invalid">Indica pelo menos um lugar.</string>
+    <string name="trip_price_invalid">Indica um valor válido, como 2,50, ou deixa o campo em branco.</string>
 </resources>

@@ -19,7 +19,8 @@ public class Trip {
     @SerializedName("arrival_time")
     private String arrivalTime;
     private String date;
-    @SerializedName("available_seats")
+    @SerializedName("date_time") private String dateTime;
+    @SerializedName(value = "available_seats", alternate = {"seats"})
     private int availableSeats;
     private String price;
     private String status;
@@ -71,15 +72,19 @@ public class Trip {
     }
 
     public String getId() { return id; }
-    public String getDriverName() { return driverName; }
+    public String getDriverName() {
+        if (driverName == null || driverName.contains("@")) return null;
+        String name = driverName.trim();
+        return name.isEmpty() ? null : name;
+    }
     public String getDriverId() { return driverId != null ? driverId : driverName; }
     public String getDriverCourse() { return driverCourse; }
     public String getDriverRating() { return driverRating; }
     public String getOrigin() { return origin; }
     public String getDestination() { return destination; }
-    public String getDepartureTime() { return departureTime; }
+    public String getDepartureTime() { return departureTime != null ? departureTime : dateTime != null && dateTime.length() >= 16 ? dateTime.substring(11, 16) : null; }
     public String getArrivalTime() { return arrivalTime; }
-    public String getDate() { return date; }
+    public String getDate() { return date != null ? date : dateTime != null && dateTime.length() >= 10 ? dateTime.substring(0, 10) : null; }
     public int getAvailableSeats() { return availableSeats; }
     public String getPrice() { return price; }
     public String getStatus() { return status; }
