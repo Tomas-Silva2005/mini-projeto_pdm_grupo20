@@ -68,6 +68,7 @@
                             android:id="@+id/map_card"
                             style="@style/Boleias.Group"
                             android:layout_height="200dp"
+                            android:visibility="gone"
                             app:cardElevation="0dp">
 
                             <org.maplibre.android.maps.MapView
@@ -79,6 +80,7 @@
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btn_expand_map"
                             style="@style/Boleias.Secondary"
+                            android:visibility="gone"
                             android:text="@string/route_expand_map"
                             app:icon="@drawable/ic_explore"
                             app:iconGravity="textStart" />
@@ -138,7 +140,7 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <com.google.android.material.button.MaterialButton android:id="@+id/btn_request_seat" style="@style/Boleias.Primary" android:text="@string/btn_request_seat" android:enabled="true" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/btn_request_seat" style="@style/Boleias.Primary" android:text="@string/btn_request_seat" android:enabled="false" android:visibility="gone" app:iconGravity="textStart" />
 
         </LinearLayout>
 

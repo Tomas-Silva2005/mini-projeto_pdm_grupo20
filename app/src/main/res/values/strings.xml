@@ -169,4 +169,6 @@
     <string name="trip_time_invalid">Indica a hora no formato HH:MM.</string>
     <string name="trip_seats_invalid">Indica pelo menos um lugar.</string>
     <string name="trip_price_invalid">Indica um valor válido, como 2,50, ou deixa o campo em branco.</string>
+    <string name="ride_requests_loading">A carregar pedidos…</string>
+    <string name="ride_passenger_fallback">Passageiro</string>
 </resources>

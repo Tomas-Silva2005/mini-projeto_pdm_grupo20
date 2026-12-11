@@ -1,10 +1,13 @@
 package pt.ubi.pdm.boleiasubi.ui.mytrips;
 
+import android.content.res.ColorStateList;
+import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
+import androidx.core.view.ViewCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.List;
@@ -39,8 +42,14 @@ public class RideRequestAdapter extends RecyclerView.Adapter<RideRequestAdapter.
     public void onBindViewHolder(@NonNull RequestViewHolder holder, int position) {
         RideRequest request = requests.get(position);
         ItemRequestBinding binding = holder.binding;
-        binding.tvPassengerName.setText(request.getPassengerName());
+        String passengerName = request.getPassengerName();
+        if (TextUtils.isEmpty(passengerName) || passengerName.contains("@")) {
+            binding.tvPassengerName.setText(R.string.ride_passenger_fallback);
+        } else {
+            binding.tvPassengerName.setText(passengerName);
+        }
         binding.tvPassengerInfo.setText(request.getPassengerInfo());
+        binding.tvPassengerInfo.setVisibility(TextUtils.isEmpty(request.getPassengerInfo()) ? View.GONE : View.VISIBLE);
 
         RideRequest.Status status = request.getStatus();
         int label;
@@ -64,11 +73,11 @@ public class RideRequestAdapter extends RecyclerView.Adapter<RideRequestAdapter.
         }
 
         binding.tvRequestStatus.setText(label);
-        binding.tvRequestStatus.setBackgroundResource(background);
+        ViewCompat.setBackgroundTintList(binding.tvRequestStatus,
+                ColorStateList.valueOf(binding.getRoot().getContext().getColor(background)));
         binding.tvRequestStatus.setTextColor(binding.getRoot().getContext().getColor(foreground));
         boolean pending = status == RideRequest.Status.PENDING;
-        binding.btnAccept.setVisibility(pending ? View.VISIBLE : View.GONE);
-        binding.btnDecline.setVisibility(pending ? View.VISIBLE : View.GONE);
+        binding.requestActions.setVisibility(pending ? View.VISIBLE : View.GONE);
         binding.btnAccept.setEnabled(pending && hasSeats.getAsBoolean());
         binding.btnAccept.setOnClickListener(v -> decide(request, RideRequest.Status.ACCEPTED));
         binding.btnDecline.setEnabled(pending && hasSeats.getAsBoolean());

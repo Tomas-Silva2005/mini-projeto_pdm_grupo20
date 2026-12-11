@@ -15,13 +15,41 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent">
-            <com.google.android.material.button.MaterialButton android:id="@+id/btn_close" style="@style/Boleias.Back" android:text="@string/close" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_close"
+                style="@style/Boleias.Back"
+                android:layout_gravity="end"
+                android:text="@string/close"
+                app:icon="@drawable/ic_close" />
 
-            <TextView style="@style/Boleias.Title" android:text="@string/trip_requests_title" />
+            <com.google.android.material.card.MaterialCardView style="@style/Boleias.HeroPanel">
+                <LinearLayout style="@style/Boleias.GroupContent">
 
-            <TextView android:id="@+id/trip_route" style="@style/Boleias.Body" />
+                    <TextView
+                        style="@style/Boleias.Title"
+                        android:layout_marginBottom="0dp"
+                        android:text="@string/trip_requests_title"
+                        android:textColor="@color/on_brand" />
 
-            <TextView android:id="@+id/empty_state" style="@style/Boleias.EmptyState" app:drawableTopCompat="@drawable/ic_my_trips" android:text="@string/empty_requests_title" />
+                    <TextView
+                        android:id="@+id/trip_route"
+                        style="@style/Boleias.Body"
+                        android:layout_marginTop="@dimen/space_sm"
+                        android:drawablePadding="@dimen/space_sm"
+                        android:gravity="center_vertical"
+                        android:textColor="@color/on_brand"
+                        android:visibility="gone"
+                        app:drawableStartCompat="@drawable/ic_location"
+                        app:drawableTint="@color/on_brand" />
+
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <TextView
+                android:id="@+id/empty_state"
+                style="@style/Boleias.Notice"
+                android:accessibilityLiveRegion="polite"
+                android:text="@string/empty_requests_desc" />
 
             <androidx.recyclerview.widget.RecyclerView android:id="@+id/requests"
                 android:layout_width="match_parent" android:layout_height="wrap_content" android:clipToPadding="false"

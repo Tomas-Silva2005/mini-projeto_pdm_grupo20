@@ -77,7 +77,7 @@ public class Trip {
         String name = driverName.trim();
         return name.isEmpty() ? null : name;
     }
-    public String getDriverId() { return driverId != null ? driverId : driverName; }
+    public String getDriverId() { return driverId; }
     public String getDriverCourse() { return driverCourse; }
     public String getDriverRating() { return driverRating; }
     public String getOrigin() { return origin; }
