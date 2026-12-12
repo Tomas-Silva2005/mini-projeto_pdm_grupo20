@@ -1,5 +1,7 @@
 package pt.ubi.pdm.boleiasubi.data.remote;
 
+import android.util.Log;
+import androidx.annotation.NonNull;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -77,9 +79,9 @@ public class SupabaseRepository {
             String emailHash = SecurityUtils.hashEmail(email);
             String salt = SecurityUtils.generateSalt();
             String passwordHash = SecurityUtils.hashPassword(password, salt);
-            String encryptedCampus = EncryptionManager.encrypt("Pólo I - Engenharia e Artes");
-            String encryptedCourse = EncryptionManager.encrypt("Engenharia Informática");
-            String encryptedPhone = EncryptionManager.encrypt("+351 912 345 678");
+            String encryptedCampus = null;
+            String encryptedCourse = null;
+            String encryptedPhone = null;
 
             UserProfile newUser = new UserProfile(
                     encryptedName,
@@ -397,37 +399,115 @@ public class SupabaseRepository {
         }
     }
 
-    public void updateUserProfile(String email, String name, String campus, String phone, DataCallback<Boolean> callback) {
+    public void updateUserProfile(String token, String email, String name, String campus, String course, String phone, DataCallback<Boolean> callback) {
         try {
             String emailHash = SecurityUtils.hashEmail(email);
             String encryptedName = EncryptionManager.encrypt(name);
+            String encryptedEmail = EncryptionManager.encrypt(email);
             String encryptedCampus = EncryptionManager.encrypt(campus);
+            String encryptedCourse = EncryptionManager.encrypt(course);
             String encryptedPhone = EncryptionManager.encrypt(phone);
 
             UserProfile updateObj = new UserProfile(
                     encryptedName,
-                    null,
-                    null,
+                    encryptedEmail,
+                    emailHash,
                     null,
                     null,
                     encryptedCampus,
-                    null,
+                    encryptedCourse,
                     encryptedPhone
             );
 
-            apiService.updateUserProfile("eq." + emailHash, updateObj).enqueue(new Callback<ResponseBody>() {
+            apiService.updateUserProfile("Bearer " + (token != null ? token : ""), "eq." + emailHash, updateObj).enqueue(new Callback<ResponseBody>() {
                 @Override
-                public void onResponse(Call<ResponseBody> call, Response<ResponseBody> response) {
-                    callback.onSuccess(response.isSuccessful());
+                public void onResponse(@NonNull Call<ResponseBody> call, @NonNull Response<ResponseBody> response) {
+                    if (response.isSuccessful()) {
+                        if (response.body() != null) response.body().close();
+                        callback.onSuccess(true);
+                    } else {
+                        apiService.createUserProfile(updateObj).enqueue(new Callback<ResponseBody>() {
+                            @Override
+                            public void onResponse(@NonNull Call<ResponseBody> call2, @NonNull Response<ResponseBody> response2) {
+                                if (response2.isSuccessful()) {
+                                    if (response2.body() != null) response2.body().close();
+                                    callback.onSuccess(true);
+                                } else {
+                                    String errorMsg = "Erro " + response2.code();
+                                    try {
+                                        if (response2.errorBody() != null) {
+                                            errorMsg += ": " + response2.errorBody().string();
+                                        }
+                                    } catch (Exception ignored) {}
+                                    Log.e("BoleiasGeo", "[UPDATE PROFILE ERROR] " + errorMsg);
+                                    callback.onError(errorMsg);
+                                }
+                            }
+
+                            @Override
+                            public void onFailure(@NonNull Call<ResponseBody> call2, @NonNull Throwable t2) {
+                                callback.onError("Falha ao atualizar perfil: " + t2.getMessage());
+                            }
+                        });
+                    }
                 }
 
                 @Override
-                public void onFailure(Call<ResponseBody> call, Throwable t) {
+                public void onFailure(@NonNull Call<ResponseBody> call, @NonNull Throwable t) {
+                    Log.e("BoleiasGeo", "[UPDATE PROFILE FAILURE] " + t.getMessage());
                     callback.onError("Falha ao atualizar perfil: " + t.getMessage());
                 }
             });
         } catch (Exception e) {
             callback.onError("Erro de encriptação: " + e.getMessage());
         }
+    }
+
+    public void verifyEmail(String email, String token, DataCallback<Boolean> callback) {
+        String verifyUrl = "https://fxnaakxcdonxtpgdwkwv.supabase.co/auth/v1/verify";
+        SupabaseApiService.VerifyBody body = new SupabaseApiService.VerifyBody("signup", email, token);
+        apiService.verifyEmail(verifyUrl, body).enqueue(new Callback<JsonObject>() {
+            @Override
+            public void onResponse(Call<JsonObject> call, Response<JsonObject> response) {
+                if (response.isSuccessful()) {
+                    callback.onSuccess(true);
+                } else {
+                    String err = "Código inválido ou expirado.";
+                    try {
+                        if (response.errorBody() != null) {
+                            String errStr = response.errorBody().string();
+                            if (errStr.contains("expired")) err = "O código expirou. Solicite um novo.";
+                        }
+                    } catch (Exception ignored) {}
+                    callback.onError(err);
+                }
+            }
+
+            @Override
+            public void onFailure(Call<JsonObject> call, Throwable t) {
+                callback.onError("Falha na ligação: " + t.getMessage());
+            }
+        });
+    }
+
+    public void resendVerificationCode(String email, DataCallback<Boolean> callback) {
+        String resendUrl = "https://fxnaakxcdonxtpgdwkwv.supabase.co/auth/v1/resend";
+        SupabaseApiService.ResendBody body = new SupabaseApiService.ResendBody("signup", email);
+        apiService.resendCode(resendUrl, body).enqueue(new Callback<ResponseBody>() {
+            @Override
+            public void onResponse(Call<ResponseBody> call, Response<ResponseBody> response) {
+                if (response.isSuccessful()) {
+                    if (response.body() != null) response.body().close();
+                    callback.onSuccess(true);
+                } else {
+                    callback.onError("Não foi possível reenviar o código.");
+                }
+            }
+
+            @Override
+            public void onFailure(Call<ResponseBody> call, Throwable t) {
+                callback.onError("Falha na ligação: " + t.getMessage());
+            }
+        });
     }
 }

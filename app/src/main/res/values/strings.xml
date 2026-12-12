@@ -13,7 +13,7 @@
     <string name="login_title">Bem-vindo</string>
     <string name="login_subtitle">Partilha viagens com a comunidade da UBI.</string>
     <string name="email_label">Email institucional</string>
-    <string name="email_hint">aluno@ubi.pt ou docente@ubi.pt</string>
+    <string name="email_hint">exemplo@email.com</string>
     <string name="password_label">Palavra-passe</string>
     <string name="password_hint">••••••••</string>
     <string name="forgot_password_link">Recuperar palavra-passe</string>
@@ -124,7 +124,7 @@
     <string name="email_invalid">Indica um email válido.</string>
     <string name="register_complete">Conta criada. Inicia sessão para continuar.</string>
     <string name="verify_title">Confirmar email</string>
-    <string name="verify_code">Código de seis dígitos</string>
+    <string name="verify_code">Código de 8 dígitos</string>
     <string name="verify_submit">Confirmar código</string>
     <string name="verify_resend">Reenviar código</string>
     <string name="verify_correct">Corrigir email</string>

@@ -3,6 +3,7 @@ package pt.ubi.pdm.boleiasubi.ui.profile;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.ArrayAdapter;
+import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
@@ -88,14 +89,16 @@ public class ProfileFragment extends Fragment {
             public void onSuccess(UserProfile profile) {
                 if (!isAdded()) return;
                 renderProfile(binding, profile);
+                binding.btnEditProfile.setVisibility(View.VISIBLE);
             }
 
             @Override
             public void onError(String error) {
                 if (!isAdded()) return;
-                showMessage(binding, R.string.profile_unavailable);
-                binding.btnEditProfile.setVisibility(View.GONE);
-                binding.profileDetails.setVisibility(View.GONE);
+                UserProfile emptyProfile = new UserProfile(null, email, null, null, null);
+                renderProfile(binding, emptyProfile);
+                binding.btnEditProfile.setVisibility(View.VISIBLE);
+                binding.profileDetails.setVisibility(View.VISIBLE);
             }
         });
 
@@ -118,6 +121,7 @@ public class ProfileFragment extends Fragment {
             if (displayedProfile != null) {
                 binding.etName.setText(displayedProfile.getName());
                 binding.etCampus.setText(displayedProfile.getCampus());
+                binding.etCourse.setText(displayedProfile.getCourse());
                 binding.etPhone.setText(displayedProfile.getPhone());
             }
             binding.message.setVisibility(View.GONE);
@@ -126,18 +130,46 @@ public class ProfileFragment extends Fragment {
         binding.btnSaveChanges.setOnClickListener(v -> {
             String name = binding.etName.getText().toString().trim();
             String campus = binding.etCampus.getText().toString().trim();
+            String course = binding.etCourse.getText().toString().trim();
             String phone = binding.etPhone.getText().toString().trim();
+
+            boolean valid = true;
             if (name.isEmpty()) {
                 binding.etNameLayout.setError(getString(R.string.required_field));
+                valid = false;
+            } else {
+                binding.etNameLayout.setError(null);
+            }
+            if (campus.isEmpty()) {
+                binding.etCampusLayout.setError(getString(R.string.required_field));
+                valid = false;
+            } else {
+                binding.etCampusLayout.setError(null);
+            }
+            if (course.isEmpty()) {
+                binding.etCourseLayout.setError(getString(R.string.required_field));
+                valid = false;
+            } else {
+                binding.etCourseLayout.setError(null);
+            }
+            if (phone.isEmpty()) {
+                binding.etPhoneLayout.setError(getString(R.string.required_field));
+                valid = false;
+            } else {
+                binding.etPhoneLayout.setError(null);
+            }
+
+            if (!valid) {
+                Toast.makeText(requireContext(), "Por favor preencha todos os campos obrigatórios.", Toast.LENGTH_SHORT).show();
                 return;
             }
 
-            supabaseRepository.updateUserProfile(email, name, campus, phone, new SupabaseRepository.DataCallback<Boolean>() {
+            String token = session.getAuthSession() != null ? session.getAuthSession().accessToken : null;
+            supabaseRepository.updateUserProfile(token, email, name, campus, course, phone, new SupabaseRepository.DataCallback<Boolean>() {
                 @Override
                 public void onSuccess(Boolean success) {
                     if (!isAdded()) return;
                     if (success) {
-                        String course = displayedProfile != null ? displayedProfile.getCourse() : "Engenharia Informática";
                         renderProfile(binding, new UserProfile(name, email, campus, course, phone));
                         setEditing(binding, false, cancelEdit);
                         showMessage(binding, R.string.profile_saved);
@@ -173,6 +205,9 @@ public class ProfileFragment extends Fragment {
         binding.btnEditProfile.setVisibility(value ? View.VISIBLE : View.GONE);
         if (!value) {
             binding.etNameLayout.setError(null);
+            binding.etCampusLayout.setError(null);
+            binding.etCourseLayout.setError(null);
+            binding.etPhoneLayout.setError(null);
             WindowInsetsControllerCompat insets = ViewCompat.getWindowInsetsController(binding.getRoot());
             if (leavingEditor && insets != null) {
                 insets.hide(WindowInsetsCompat.Type.ime());
@@ -182,13 +217,13 @@ public class ProfileFragment extends Fragment {
 
     private void renderProfile(FragmentProfileBinding binding, UserProfile profile) {
         displayedProfile = profile;
-        binding.profileName.setText(profile.getName());
+        binding.profileName.setText(displayValue(profile.getName()));
         binding.initials.setText(initials(profile.getName()));
         binding.profileCampus.setText(displayValue(profile.getCampus()));
         binding.profileCourse.setText(displayValue(profile.getCourse()));
         binding.profilePhone.setText(displayValue(profile.getPhone()));
-        binding.courseLabel.setVisibility(profile.getCourse() == null ? View.GONE : View.VISIBLE);
-        binding.profileCourse.setVisibility(profile.getCourse() == null ? View.GONE : View.VISIBLE);
+        binding.courseLabel.setVisibility(View.VISIBLE);
+        binding.profileCourse.setVisibility(View.VISIBLE);
     }
 
     private String displayValue(@Nullable String value) {

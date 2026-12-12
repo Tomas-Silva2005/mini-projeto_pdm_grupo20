@@ -40,7 +40,7 @@
                     <TextView android:id="@+id/verify_email" style="@style/Boleias.Body" />
 
                     <com.google.android.material.textfield.TextInputLayout android:id="@+id/code_layout" style="@style/Boleias.Field" android:hint="@string/verify_code" app:startIconDrawable="@drawable/ic_lock">
-                        <com.google.android.material.textfield.TextInputEditText android:id="@+id/code" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:maxLength="6" android:importantForAutofill="no" />
+                        <com.google.android.material.textfield.TextInputEditText android:id="@+id/code" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="number" android:maxLength="8" android:importantForAutofill="no" />
                     </com.google.android.material.textfield.TextInputLayout>
 
                     <com.google.android.material.button.MaterialButton android:id="@+id/confirm_code" style="@style/Boleias.Primary" android:text="@string/verify_submit" android:enabled="false" />

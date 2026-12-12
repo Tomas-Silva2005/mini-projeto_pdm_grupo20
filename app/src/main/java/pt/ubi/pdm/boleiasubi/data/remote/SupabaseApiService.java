@@ -44,6 +44,28 @@ public interface SupabaseApiService {
         }
     }
 
+    class VerifyBody {
+        private String type;
+        private String email;
+        private String token;
+
+        public VerifyBody(String type, String email, String token) {
+            this.type = type;
+            this.email = email;
+            this.token = token;
+        }
+    }
+
+    class ResendBody {
+        private String type;
+        private String email;
+
+        public ResendBody(String type, String email) {
+            this.type = type;
+            this.email = email;
+        }
+    }
+
     class RpcMatchingParams {
         private double p_origin_lat;
         private double p_origin_lon;
@@ -71,20 +93,34 @@ public interface SupabaseApiService {
     @POST
     Call<ResponseBody> recoverPassword(@Url String url, @Body PasswordRecoveryBody body);
 
+    @POST
+    Call<JsonObject> verifyEmail(@Url String url, @Body VerifyBody body);
+
+    @POST
+    Call<ResponseBody> resendCode(@Url String url, @Body ResendBody body);
+
     @GET("users")
     Call<List<UserProfile>> getUserProfile(@Query(value = "email_hash", encoded = true) String emailHashEq);
 
     @Headers("Prefer: return=minimal")
     @PATCH("users")
     Call<ResponseBody> updateUserProfile(
+            @Header("Authorization") String authorization,
             @Query(value = "email_hash", encoded = true) String emailHashEq,
             @Body UserProfile user);
+
     @GET("users?select=name&limit=1")
     Call<List<UserProfile>> getOwnProfileName(
             @Header("Authorization") String authorization, @Query("email_hash") String emailHashEq);
 
     @POST("users")
     Call<ResponseBody> createUserProfile(@Body UserProfile user);
+
+    @Headers({"Prefer: return=minimal", "Prefer: resolution=merge-duplicates,on_conflict=email_hash"})
+    @POST("users")
+    Call<ResponseBody> upsertUserProfile(
+            @Header("Authorization") String authorization,
+            @Body UserProfile user);
 
     @GET("trips")
     Call<List<Trip>> getTrips();

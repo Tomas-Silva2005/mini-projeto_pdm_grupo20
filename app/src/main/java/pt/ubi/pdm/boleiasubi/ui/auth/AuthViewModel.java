@@ -65,12 +65,6 @@ public class AuthViewModel extends AndroidViewModel {
             return;
         }
 
-        String cleanEmail = email.trim().toLowerCase();
-        if (!cleanEmail.endsWith("@ubi.pt") && !cleanEmail.endsWith("@student.ubi.pt")) {
-            authState.setValue(new AuthState(AuthStatus.ERROR, "Apenas são permitidos e-mails institucionais da UBI (@ubi.pt ou @student.ubi.pt)."));
-            return;
-        }
-
         if (password.length() < 6) {
             authState.setValue(new AuthState(AuthStatus.ERROR, "A palavra-passe deve ter pelo menos 6 caracteres."));
             return;
@@ -113,12 +107,6 @@ public class AuthViewModel extends AndroidViewModel {
             return;
         }
 
-        String cleanEmail = email.trim().toLowerCase();
-        if (!cleanEmail.endsWith("@ubi.pt") && !cleanEmail.endsWith("@student.ubi.pt")) {
-            authState.setValue(new AuthState(AuthStatus.ERROR, "Apenas são permitidos e-mails institucionais da UBI (@ubi.pt ou @student.ubi.pt)."));
-            return;
-        }
-
         if (password.length() < 6) {
             authState.setValue(new AuthState(AuthStatus.ERROR, "A palavra-passe deve ter pelo menos 6 caracteres."));
             return;
@@ -157,12 +145,6 @@ public class AuthViewModel extends AndroidViewModel {
 
         if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
             authState.setValue(new AuthState(AuthStatus.ERROR, "Formato de e-mail inválido."));
-            return;
-        }
-
-        String cleanEmail = email.trim().toLowerCase();
-        if (!cleanEmail.endsWith("@ubi.pt") && !cleanEmail.endsWith("@student.ubi.pt")) {
-            authState.setValue(new AuthState(AuthStatus.ERROR, "Apenas são permitidos e-mails institucionais da UBI (@ubi.pt ou @student.ubi.pt)."));
             return;
         }
 
