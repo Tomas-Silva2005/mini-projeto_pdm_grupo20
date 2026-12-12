@@ -1,14 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="primary">#B8C6FF</color>
-    <color name="primary_dark">#9BAFEB</color>
-    <color name="primary_light">#263763</color>
     <color name="accent_blue">#BAC7FA</color>
     <color name="background_light">#131825</color>
     <color name="surface_white">#1C2436</color>
     <color name="text_primary">#EEF0FA</color>
     <color name="text_secondary">#C0C9DE</color>
-    <color name="text_hint">#AAB6D2</color>
     <color name="status_accepted">#AAF0BC</color>
     <color name="status_accepted_bg">#173C2B</color>
     <color name="status_pending">#FFD688</color>

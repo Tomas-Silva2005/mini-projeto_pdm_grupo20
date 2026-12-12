@@ -3,7 +3,6 @@ package pt.ubi.pdm.boleiasubi.data.remote;
 import android.util.Log;
 import androidx.annotation.NonNull;
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -153,25 +152,6 @@ public class SupabaseRepository {
             @Override
             public void onFailure(Call<JsonObject> call, Throwable t) {
                 callback.onError("Falha na ligação: " + t.getMessage());
-            }
-        });
-    }
-
-    public void findMatchingTrips(double originLat, double originLon, double destLat, double destLon, String date, DataCallback<List<Trip>> callback) {
-        SupabaseApiService.RpcMatchingParams params = new SupabaseApiService.RpcMatchingParams(originLat, originLon, destLat, destLon, 3000.0, date);
-        apiService.findMatchingTrips(params).enqueue(new Callback<List<Trip>>() {
-            @Override
-            public void onResponse(Call<List<Trip>> call, Response<List<Trip>> response) {
-                if (response.isSuccessful() && response.body() != null && !response.body().isEmpty()) {
-                    callback.onSuccess(response.body());
-                } else {
-                    fetchTrips(callback);
-                }
-            }
-
-            @Override
-            public void onFailure(Call<List<Trip>> call, Throwable t) {
-                fetchTrips(callback);
             }
         });
     }

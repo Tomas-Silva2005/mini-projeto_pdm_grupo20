@@ -53,8 +53,14 @@
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btn_calculate_route"
                             style="@style/Boleias.Secondary"
+                            android:layout_marginTop="@dimen/space_md"
                             android:text="@string/route_calculate"
-                            app:icon="@drawable/ic_explore" />
+                            android:textColor="@color/on_blue_tint"
+                            app:backgroundTint="@color/blue_tint"
+                            app:icon="@drawable/ic_location"
+                            app:iconGravity="textStart"
+                            app:iconTint="@color/on_blue_tint"
+                            app:strokeColor="@color/border_light" />
 
                         <com.google.android.material.card.MaterialCardView
                             android:id="@+id/map_card"

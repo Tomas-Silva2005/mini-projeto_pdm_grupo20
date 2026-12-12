@@ -66,27 +66,6 @@ public interface SupabaseApiService {
         }
     }
 
-    class RpcMatchingParams {
-        private double p_origin_lat;
-        private double p_origin_lon;
-        private double p_destination_lat;
-        private double p_destination_lon;
-        private double p_max_corridor_meters;
-        private String p_date;
-
-        public RpcMatchingParams(double p_origin_lat, double p_origin_lon, double p_destination_lat, double p_destination_lon, double p_max_corridor_meters, String p_date) {
-            this.p_origin_lat = p_origin_lat;
-            this.p_origin_lon = p_origin_lon;
-            this.p_destination_lat = p_destination_lat;
-            this.p_destination_lon = p_destination_lon;
-            this.p_max_corridor_meters = p_max_corridor_meters;
-            this.p_date = p_date;
-        }
-    }
-
-    @POST("rpc/find_matching_trips")
-    Call<List<Trip>> findMatchingTrips(@Body RpcMatchingParams params);
-
     @POST
     Call<ResponseBody> signUp(@Url String url, @Body AuthBody body);
 
@@ -116,24 +95,11 @@ public interface SupabaseApiService {
     @POST("users")
     Call<ResponseBody> createUserProfile(@Body UserProfile user);
 
-    @Headers({"Prefer: return=minimal", "Prefer: resolution=merge-duplicates,on_conflict=email_hash"})
-    @POST("users")
-    Call<ResponseBody> upsertUserProfile(
-            @Header("Authorization") String authorization,
-            @Body UserProfile user);
-
-    @GET("trips")
-    Call<List<Trip>> getTrips();
-
     @GET("trips")
     Call<List<Trip>> getTrips(@Header("Authorization") String authorization);
 
     @POST("../../auth/v1/token?grant_type=password")
     Call<JsonObject> signIn(@Body AuthBody body);
-
-    @Headers("Prefer: return=minimal")
-    @POST("trips")
-    Call<ResponseBody> publishTrip(@Body Trip trip);
 
     @Headers("Prefer: return=minimal")
     @POST("trips")

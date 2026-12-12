@@ -23,7 +23,6 @@ import org.maplibre.android.camera.CameraUpdateFactory;
 import org.maplibre.android.geometry.LatLng;
 import org.maplibre.android.geometry.LatLngBounds;
 import org.maplibre.android.maps.MapView;
-import org.maplibre.android.maps.MapLibreMap;
 
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -49,7 +48,6 @@ public class PublishFragment extends Fragment {
 
     private FragmentPublishBinding binding;
     private MapView mapView;
-    private MapLibreMap mapLibreMap;
     private GeoRepository geoRepository;
     private SupabaseRepository supabaseRepository;
     private UserSessionManager sessionManager;
@@ -286,34 +284,32 @@ public class PublishFragment extends Fragment {
                 binding.tvRouteInfo.setText(String.format(Locale.getDefault(), "Distância real: %.1f km | Tempo estimado: %d min", km, mins));
 
                 binding.mapCard.setVisibility(View.VISIBLE);
-                mapView.getMapAsync(map -> {
-                    mapLibreMap = map;
-                    map.setStyle("https://tiles.openfreemap.org/styles/liberty", style -> {
-                        map.clear();
-                        LatLng origPos = new LatLng(originLat, originLon);
-                        LatLng destPos = new LatLng(destLat, destLon);
+                mapView.getMapAsync(map -> map.setStyle(
+                        "https://tiles.openfreemap.org/styles/liberty", style -> {
+                            map.clear();
+                            LatLng origPos = new LatLng(originLat, originLon);
+                            LatLng destPos = new LatLng(destLat, destLon);
 
-                        map.addMarker(new MarkerOptions().position(origPos).title("Origem"));
-                        map.addMarker(new MarkerOptions().position(destPos).title("Destino"));
+                            map.addMarker(new MarkerOptions().position(origPos).title("Origem"));
+                            map.addMarker(new MarkerOptions().position(destPos).title("Destino"));
 
-                        List<LatLng> linePoints = GeoJsonParser.parseLineString(calculatedRouteGeoJson);
-                        if (linePoints.isEmpty()) {
-                            linePoints.add(origPos);
-                            linePoints.add(destPos);
-                        }
+                            List<LatLng> linePoints = GeoJsonParser.parseLineString(calculatedRouteGeoJson);
+                            if (linePoints.isEmpty()) {
+                                linePoints.add(origPos);
+                                linePoints.add(destPos);
+                            }
 
-                        map.addPolyline(new PolylineOptions()
-                                .addAll(linePoints)
-                                .color(Color.parseColor("#0056B3"))
-                                .width(5f));
+                            map.addPolyline(new PolylineOptions()
+                                    .addAll(linePoints)
+                                    .color(Color.parseColor("#0056B3"))
+                                    .width(5f));
 
-                        LatLngBounds bounds = new LatLngBounds.Builder()
-                                .include(origPos)
-                                .include(destPos)
-                                .build();
-                        map.easeCamera(CameraUpdateFactory.newLatLngBounds(bounds, 100));
-                    });
-                });
+                            LatLngBounds bounds = new LatLngBounds.Builder()
+                                    .include(origPos)
+                                    .include(destPos)
+                                    .build();
+                            map.easeCamera(CameraUpdateFactory.newLatLngBounds(bounds, 100));
+                        }));
             }
 
             @Override
