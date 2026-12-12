@@ -47,10 +47,6 @@ Para gerar o APK de debug na raiz do repositório:
 - **Base de dados.** A instância do grupo tem Supabase Auth, as tabelas `users`, `trips` e `ride_requests`, PostGIS e as funções `request_ride` e `decide_ride_request`. Para usar outra instância, pedir à equipa o esquema, as funções e as políticas de acesso já usados na avaliação. Com esse ambiente configurado, atualizar o URL e a chave pública em `SupabaseClient.java` e os URLs de autenticação em `SupabaseRepository.java`. Usar apenas a chave pública do cliente Android.
 - **Mapas e percursos.** A app usa MapLibre com OpenFreeMap para o mapa, Geoapify e Nominatim para sugestões de moradas, e OSRM para calcular percursos. Para usar uma chave Geoapify própria, acrescentar esta linha ao `local.properties` da raiz, criado pelo Android Studio. O ficheiro está excluído do Git. Sem esta propriedade, o Gradle usa a configuração Geoapify predefinida do projeto.
 
-```properties
-geoapify.api.key=<chave-geoapify-autorizada>
-```
-
 ## Guião de avaliação manual
 
 Usar uma conta como condutor e outra como passageiro. É possível alternar entre as contas através de Terminar sessão ou usar dois emuladores.
