@@ -1,32 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:clipToPadding="false"
     android:fillViewport="true">
 
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+    <LinearLayout style="@style/Boleias.Content">
 
-        <LinearLayout style="@style/Boleias.Content"
-            app:layout_constraintWidth_max="@dimen/content_max_width"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent">
-            <com.google.android.material.button.MaterialButton android:id="@+id/btn_back" style="@style/Boleias.Back" android:text="@string/go_back" app:icon="@drawable/ic_arrow_back" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btn_back"
+            style="@style/Boleias.Back"
+            android:text="@string/btn_back"
+            app:icon="@drawable/ic_arrow_back" />
 
-            <com.google.android.material.card.MaterialCardView style="@style/Boleias.HeroPanel">
-                <LinearLayout style="@style/Boleias.HeroContent">
-                    <TextView style="@style/Boleias.HeroTitle" android:text="@string/trip_details_title" />
-                    <androidx.appcompat.widget.AppCompatImageView
-                        style="@style/Boleias.HeroIcon"
-                        android:importantForAccessibility="no"
-                        app:srcCompat="@drawable/ic_car" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
+        <TextView
+            style="@style/Boleias.Title"
+            android:text="@string/trip_details_title" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginTop="@dimen/space_md">
 
             <com.google.android.material.card.MaterialCardView style="@style/Boleias.Group">
 
@@ -34,29 +30,27 @@
 
                     <TextView
                         style="@style/Boleias.FormSectionHeader"
-                        android:text="@string/route_section"
-                        app:drawableStartCompat="@drawable/ic_location" />
+                        android:text="@string/trip_details_route_title"
+                        app:drawableStartCompat="@drawable/ic_car" />
 
                     <LinearLayout style="@style/Boleias.GroupContent">
 
                         <TextView
                             android:id="@+id/route"
                             style="@style/Boleias.TripStop"
-                            tools:text="Covilhã → Fundão" />
+                            tools:text="Covilhã ➔ Fundão" />
 
                         <TextView
                             android:id="@+id/schedule"
-                            style="@style/Boleias.Notice"
-                            android:drawablePadding="@dimen/space_sm"
-                            android:gravity="center_vertical"
-                            android:textStyle="bold"
-                            app:drawableStartCompat="@drawable/ic_time"
-                            app:drawableTint="@color/on_blue_tint"
-                            tools:text="Data: 2026-12-15 | Saída: 18:30" />
+                            style="@style/Boleias.Body"
+                            android:layout_marginTop="@dimen/space_xs"
+                            tools:text="Saída: 18:30 · Hoje" />
 
                         <TextView
                             style="@style/Boleias.Label"
-                            android:text="@string/meeting_point_label" />
+                            android:layout_marginTop="@dimen/space_md"
+                            android:text="@string/trip_meeting_point_title"
+                            app:drawableStartCompat="@drawable/ic_location" />
 
                         <TextView
                             android:id="@+id/meeting_point"
@@ -68,6 +62,7 @@
                             android:id="@+id/map_card"
                             style="@style/Boleias.Group"
                             android:layout_height="200dp"
+                            android:visibility="gone"
                             app:cardElevation="0dp">
 
                             <org.maplibre.android.maps.MapView
@@ -79,6 +74,7 @@
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btn_expand_map"
                             style="@style/Boleias.Secondary"
+                            android:visibility="gone"
                             android:text="@string/route_expand_map"
                             app:icon="@drawable/ic_explore"
                             app:iconGravity="textStart" />
@@ -138,10 +134,12 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <com.google.android.material.button.MaterialButton android:id="@+id/btn_request_seat" style="@style/Boleias.Primary" android:text="@string/btn_request_seat" android:enabled="true" />
-
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_request_seat"
+                style="@style/Boleias.Primary"
+                android:text="@string/btn_request_seat"
+                app:icon="@drawable/ic_seat"
+                app:iconGravity="textStart" />
         </LinearLayout>
-
-    </androidx.constraintlayout.widget.ConstraintLayout>
-
-</androidx.core.widget.NestedScrollView>
+    </LinearLayout>
+</ScrollView>

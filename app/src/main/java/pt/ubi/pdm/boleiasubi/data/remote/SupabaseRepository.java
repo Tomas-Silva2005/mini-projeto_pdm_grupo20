@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import com.google.gson.JsonObject;
@@ -217,8 +218,20 @@ public class SupabaseRepository {
         map.put("destination_lat", trip.getDestinationLat());
         map.put("destination_lon", trip.getDestinationLon());
         map.put("route_geojson", trip.getRouteGeoJson());
-        if (trip.getDriverName() != null || email == null) {
+        if (trip.getDriverName() != null) {
             publishTrip(token, map, callback);
+            return;
+        }
+
+        resolveProfileName(token, email, name -> {
+            if (name != null) map.put("driver_name", name);
+            publishTrip(token, map, callback);
+        });
+    }
+
+    private void resolveProfileName(String token, String email, Consumer<String> callback) {
+        if (email == null || email.trim().isEmpty()) {
+            callback.accept(null);
             return;
         }
 
@@ -227,17 +240,15 @@ public class SupabaseRepository {
                     @Override
                     public void onResponse(Call<List<UserProfile>> call, Response<List<UserProfile>> response) {
                         List<UserProfile> profiles = response.body();
-                        if (response.isSuccessful() && profiles != null && !profiles.isEmpty()) {
-                            String name = profiles.get(0).getDisplayName();
-                            if (name != null) map.put("driver_name", name);
-                        }
                         if (response.errorBody() != null) response.errorBody().close();
-                        publishTrip(token, map, callback);
+                        String name = response.isSuccessful() && profiles != null && !profiles.isEmpty()
+                                ? profiles.get(0).getDisplayName() : null;
+                        callback.accept(name);
                     }
 
                     @Override
                     public void onFailure(Call<List<UserProfile>> call, Throwable error) {
-                        publishTrip(token, map, callback);
+                        callback.accept(null);
                     }
                 });
     }
@@ -282,39 +293,85 @@ public class SupabaseRepository {
         return message;
     }
 
-    public void fetchRequests(String token, String tripId, String passengerId, DataCallback<List<RideRequest>> callback) {
-        apiService.getRequests("Bearer " + (token != null ? token : ""), tripId, passengerId, null).enqueue(new Callback<List<RideRequest>>() {
+    public void fetchRequests(String token, String tripId, String passengerId,
+                              DataCallback<List<RideRequest>> callback) {
+        apiService.getRequests("Bearer " + token, tripId == null ? null : "eq." + tripId,
+                passengerId == null ? null : "eq." + passengerId, "created_at.desc").enqueue(new Callback<>() {
             @Override
             public void onResponse(Call<List<RideRequest>> call, Response<List<RideRequest>> response) {
                 if (response.isSuccessful() && response.body() != null) {
                     callback.onSuccess(response.body());
                 } else {
-                    callback.onSuccess(new ArrayList<>());
+                    if (response.errorBody() != null) response.errorBody().close();
+                    callback.onError("Não foi possível carregar os pedidos (" + response.code() + ").");
                 }
             }
 
             @Override
-            public void onFailure(Call<List<RideRequest>> call, Throwable t) {
-                callback.onSuccess(new ArrayList<>());
+            public void onFailure(Call<List<RideRequest>> call, Throwable error) {
+                callback.onError("Falha na ligação ao consultar os pedidos.");
             }
         });
     }
 
-    public void decideRideRequest(String token, String requestId, boolean accept, DataCallback<Boolean> callback) {
+    public void requestRide(String token, String tripId, String email, String passengerName,
+                            DataCallback<Boolean> callback) {
+        if (passengerName == null) {
+            resolveProfileName(token, email, name -> submitRideRequest(token, tripId, name, callback));
+        } else {
+            submitRideRequest(token, tripId, passengerName, callback);
+        }
+    }
+
+    private void submitRideRequest(String token, String tripId, String passengerName,
+                                   DataCallback<Boolean> callback) {
         Map<String, Object> body = new HashMap<>();
-        body.put("request_id", requestId);
-        body.put("status", accept ? "ACCEPTED" : "REJECTED");
-        apiService.decideRideRequest("Bearer " + (token != null ? token : ""), body).enqueue(new Callback<ResponseBody>() {
+        body.put("p_trip_id", tripId);
+        if (passengerName != null) body.put("p_passenger_name", passengerName);
+        completeRideRequest(apiService.requestRide("Bearer " + token, body), callback);
+    }
+
+    public void decideRideRequest(String token, String requestId, boolean accept,
+                                  DataCallback<Boolean> callback) {
+        Map<String, Object> body = new HashMap<>();
+        body.put("p_request_id", requestId);
+        body.put("p_accept", accept);
+        completeRideRequest(apiService.decideRideRequest("Bearer " + token, body), callback);
+    }
+
+    private void completeRideRequest(Call<ResponseBody> operation, DataCallback<Boolean> callback) {
+        operation.enqueue(new Callback<>() {
             @Override
             public void onResponse(Call<ResponseBody> call, Response<ResponseBody> response) {
-                callback.onSuccess(response.isSuccessful());
+                if (response.isSuccessful()) {
+                    if (response.body() != null) response.body().close();
+                    callback.onSuccess(true);
+                } else {
+                    callback.onError(rideRequestError(response));
+                }
             }
 
             @Override
-            public void onFailure(Call<ResponseBody> call, Throwable t) {
-                callback.onError(t.getMessage());
+            public void onFailure(Call<ResponseBody> call, Throwable error) {
+                callback.onError("Falha na ligação ao enviar o pedido.");
             }
         });
+    }
+
+    private String rideRequestError(Response<?> response) {
+        try (ResponseBody errorBody = response.errorBody()) {
+            if (errorBody != null) {
+                String code = new JSONObject(errorBody.string()).optString("code");
+                if ("PT409".equals(code)) return "Esta viagem já não tem lugares livres.";
+                if ("PT422".equals(code)) return "Este pedido já foi decidido. Volta a abrir o painel.";
+                if (code.matches("[A-Z0-9]{5,12}")) {
+                    return "Não foi possível concluir o pedido (" + response.code() + ", " + code + ").";
+                }
+            }
+        } catch (IOException | JSONException ignored) {
+            // The HTTP status is still available when the response is not JSON.
+        }
+        return "Não foi possível concluir o pedido (" + response.code() + ").";
     }
 
     public void fetchUserProfile(String email, DataCallback<UserProfile> callback) {

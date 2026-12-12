@@ -79,7 +79,6 @@ public interface SupabaseApiService {
     Call<ResponseBody> updateUserProfile(
             @Query(value = "email_hash", encoded = true) String emailHashEq,
             @Body UserProfile user);
-
     @GET("users?select=name&limit=1")
     Call<List<UserProfile>> getOwnProfileName(
             @Header("Authorization") String authorization, @Query("email_hash") String emailHashEq);

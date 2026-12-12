@@ -133,6 +133,9 @@ public class MyTripsFragment extends Fragment {
     private void openTrip(Trip trip, int destination) {
         Bundle args = new Bundle();
         args.putString("tripId", trip.getId());
+        if (destination == R.id.tripRequestsSheet) {
+            args.putString("tripRoute", getString(R.string.trip_route_format, trip.getOrigin(), trip.getDestination()));
+        }
         NavHostFragment.findNavController(this).navigate(destination, args);
     }
 }

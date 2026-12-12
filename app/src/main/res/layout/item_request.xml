@@ -1,14 +1,90 @@
 <?xml version="1.0" encoding="utf-8"?>
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    style="@style/Boleias.Group">
+    style="@style/Boleias.Group"
+    android:layout_marginTop="@dimen/space_md"
+    app:cardBackgroundColor="@color/surface_white">
 
     <LinearLayout style="@style/Boleias.GroupContent">
-        <TextView android:id="@+id/tv_passenger_name" style="@style/Boleias.IconSection" app:drawableStartCompat="@drawable/ic_person" />
-        <TextView android:id="@+id/tv_passenger_info" style="@style/Boleias.Body" />
-        <TextView android:id="@+id/tv_request_status" style="@style/Boleias.Notice" />
-        <com.google.android.material.button.MaterialButton android:id="@+id/btn_accept" style="@style/Boleias.Primary" android:text="@string/btn_accept" />
-        <com.google.android.material.button.MaterialButton android:id="@+id/btn_decline" style="@style/Boleias.Secondary" android:text="@string/btn_decline" />
-    </LinearLayout>
 
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:baselineAligned="false"
+            android:gravity="top"
+            android:orientation="horizontal">
+
+            <androidx.appcompat.widget.AppCompatImageView
+                style="@style/Boleias.HeroIcon"
+                android:importantForAccessibility="no"
+                app:srcCompat="@drawable/ic_person" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_md"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tv_passenger_name"
+                    style="@style/Boleias.TripStop" />
+
+                <TextView
+                    android:id="@+id/tv_passenger_info"
+                    style="@style/Boleias.Body"
+                    android:layout_marginTop="@dimen/space_xs"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/tv_request_status"
+                    style="@style/Boleias.Notice"
+                    android:layout_width="wrap_content"
+                    android:layout_marginTop="@dimen/space_sm"
+                    android:accessibilityLiveRegion="polite"
+                    android:paddingHorizontal="@dimen/space_md"
+                    android:paddingVertical="@dimen/space_xs"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/request_actions"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_md"
+            android:orientation="vertical">
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="@color/divider"
+                android:importantForAccessibility="no" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_sm"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_decline"
+                    style="@style/Boleias.Secondary"
+                    android:layout_width="0dp"
+                    android:layout_marginTop="0dp"
+                    android:layout_weight="1"
+                    android:text="@string/btn_decline" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btn_accept"
+                    style="@style/Boleias.Primary"
+                    android:layout_width="0dp"
+                    android:layout_marginStart="@dimen/space_sm"
+                    android:layout_marginTop="0dp"
+                    android:layout_weight="1"
+                    android:text="@string/btn_accept" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

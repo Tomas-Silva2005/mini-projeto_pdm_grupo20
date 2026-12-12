@@ -28,4 +28,8 @@ public class RideRequest {
     public String getPassengerName() { return passengerName; }
     public String getPassengerInfo() { return passengerInfo; }
     public Status getStatus() { return status == null ? Status.PENDING : status; }
+
+    public boolean isAccepted() { return getStatus() == Status.ACCEPTED; }
+    public boolean isRejected() { return getStatus() == Status.REJECTED; }
+    public boolean isPending() { return getStatus() == Status.PENDING; }
 }

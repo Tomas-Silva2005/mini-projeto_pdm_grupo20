@@ -1,5 +1,6 @@
 package pt.ubi.pdm.boleiasubi.ui.explore;
 
+import android.database.sqlite.SQLiteException;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.view.View;
@@ -23,9 +24,11 @@ import java.util.List;
 import java.util.Locale;
 
 import pt.ubi.pdm.boleiasubi.R;
+import pt.ubi.pdm.boleiasubi.data.local.UserDatabaseHelper;
 import pt.ubi.pdm.boleiasubi.data.local.UserSessionManager;
 import pt.ubi.pdm.boleiasubi.data.model.RideRequest;
 import pt.ubi.pdm.boleiasubi.data.model.Trip;
+import pt.ubi.pdm.boleiasubi.data.model.UserProfile;
 import pt.ubi.pdm.boleiasubi.data.remote.GeoRepository;
 import pt.ubi.pdm.boleiasubi.data.remote.OsrmRouteResponse;
 import pt.ubi.pdm.boleiasubi.data.remote.SupabaseRepository;
@@ -76,118 +79,226 @@ public class TripDetailsFragment extends Fragment {
         Bundle args = getArguments();
         tripId = args != null ? args.getString("tripId") : null;
 
-        setupTripDetailsView();
+        getParentFragmentManager().setFragmentResultListener("rideRequestUpdated",
+                getViewLifecycleOwner(), (key, result) -> setupTripDetailsView());
 
-        binding.btnRequestSeat.setOnClickListener(v -> requestSeat());
+        setupTripDetailsView();
     }
 
     private void setupTripDetailsView() {
+        FragmentTripDetailsBinding current = binding;
+        current.btnRequestSeat.setVisibility(View.GONE);
+
         UserSessionManager.AuthSession session = sessionManager.getAuthSession();
         if (session == null) {
             Toast.makeText(requireContext(), R.string.trips_sign_in_again, Toast.LENGTH_SHORT).show();
             return;
         }
+        if (tripId == null) {
+            Toast.makeText(requireContext(), R.string.trip_unavailable, Toast.LENGTH_SHORT).show();
+            return;
+        }
+
         supabaseRepository.fetchTrips(session.accessToken, new SupabaseRepository.DataCallback<List<Trip>>() {
             @Override
             public void onSuccess(List<Trip> trips) {
-                Trip matched = null;
-                if (trips != null && !trips.isEmpty()) {
-                    if (tripId != null) {
-                        for (Trip t : trips) {
-                            if (tripId.equals(t.getId())) {
-                                matched = t;
-                                break;
-                            }
-                        }
-                    }
-                    if (matched == null) {
-                        matched = trips.get(0);
+                if (binding != current) return;
+                for (Trip trip : trips) {
+                    if (tripId.equals(trip.getId())) {
+                        showTrip(current, trip, session);
+                        return;
                     }
                 }
-
-                if (matched != null) {
-                    currentRouteTitle = (matched.getOrigin() != null ? matched.getOrigin() : "Origem") + " ➔ " + (matched.getDestination() != null ? matched.getDestination() : "Destino");
-                    binding.route.setText(currentRouteTitle);
-                    binding.schedule.setText("Data: " + (matched.getDate() != null ? matched.getDate() : "HOJE") + " | Saída: " + (matched.getDepartureTime() != null ? matched.getDepartureTime() : "18:30"));
-                    String driverName = matched.getDriverName();
-                    binding.driver.setText(driverName == null ? getString(R.string.trip_driver_fallback) : driverName);
-                    binding.meetingPoint.setText(matched.getMeetingPoint() != null && !matched.getMeetingPoint().isEmpty() ? matched.getMeetingPoint() : "Ponto de Encontro Padrão (Neutro e Público)");
-                    binding.seats.setText(matched.getAvailableSeats() + " lugares disponíveis");
-                    binding.price.setText(TripAdapter.formatPrice(requireContext(), matched.getPrice()));
-
-                    if (matched.getOriginLat() != null && matched.getOriginLon() != null && matched.getDestinationLat() != null && matched.getDestinationLon() != null) {
-                        currentOrigLat = matched.getOriginLat();
-                        currentOrigLon = matched.getOriginLon();
-                        currentDestLat = matched.getDestinationLat();
-                        currentDestLon = matched.getDestinationLon();
-                        currentGeoJson = matched.getRouteGeoJson();
-                    }
-                }
-
-                loadMapAndRoute();
+                Toast.makeText(requireContext(), R.string.trip_unavailable, Toast.LENGTH_SHORT).show();
             }
 
             @Override
             public void onError(String error) {
-                loadMapAndRoute();
+                if (binding == current) Toast.makeText(requireContext(), error, Toast.LENGTH_SHORT).show();
             }
         });
     }
 
-    private void loadMapAndRoute() {
-        LatLng orig = new LatLng(currentOrigLat, currentOrigLon);
-        LatLng dest = new LatLng(currentDestLat, currentDestLon);
+    private void showTrip(FragmentTripDetailsBinding current, Trip trip,
+                          UserSessionManager.AuthSession session) {
+        currentRouteTitle = getString(R.string.trip_route_format, trip.getOrigin(), trip.getDestination());
+        current.route.setText(currentRouteTitle);
+        current.schedule.setText(getString(R.string.trip_schedule_format,
+                trip.getDepartureTime() == null ? "" : trip.getDepartureTime(),
+                TripAdapter.formatDate(requireContext(), trip)));
+        String driverName = trip.getDriverName();
+        current.driver.setText(driverName == null ? getString(R.string.trip_driver_fallback) : driverName);
+        current.meetingPoint.setText(trip.getMeetingPoint());
+        int seats = trip.getAvailableSeats();
+        current.seats.setText(getResources().getQuantityString(R.plurals.seats_available, seats, seats));
+        current.price.setText(TripAdapter.formatPrice(requireContext(), trip.getPrice()));
 
-        if (currentGeoJson != null && !currentGeoJson.isEmpty()) {
-            List<LatLng> points = GeoJsonParser.parseLineString(currentGeoJson);
-            if (points.isEmpty()) {
-                points.add(orig);
-                points.add(dest);
-            }
-            renderMap(orig, dest, points);
-        } else {
-            geoRepository.calculateDrivingRoute(orig.getLatitude(), orig.getLongitude(), dest.getLatitude(), dest.getLongitude(), new GeoRepository.GeoCallback<OsrmRouteResponse.Route>() {
-                @Override
-                public void onSuccess(OsrmRouteResponse.Route route) {
-                    currentGeoJson = route.getGeometryJson();
-                    double km = route.getDistanceMeters() / 1000.0;
-                    int mins = (int) (route.getDurationSeconds() / 60.0);
-                    currentRouteInfo = String.format(Locale.getDefault(), "Distância: %.1f km | Tempo: %d min", km, mins);
+        boolean hasCoordinates = trip.getOriginLat() != null && trip.getOriginLon() != null
+                && trip.getDestinationLat() != null && trip.getDestinationLon() != null;
+        current.mapCard.setVisibility(hasCoordinates ? View.VISIBLE : View.GONE);
+        current.btnExpandMap.setVisibility(hasCoordinates ? View.VISIBLE : View.GONE);
+        if (hasCoordinates) {
+            currentOrigLat = trip.getOriginLat();
+            currentOrigLon = trip.getOriginLon();
+            currentDestLat = trip.getDestinationLat();
+            currentDestLon = trip.getDestinationLon();
+            currentGeoJson = trip.getRouteGeoJson();
+            loadMapAndRoute();
+        }
 
-                    List<LatLng> points = GeoJsonParser.parseLineString(currentGeoJson);
-                    if (points.isEmpty()) {
-                        points.add(orig);
-                        points.add(dest);
-                    }
-                    renderMap(orig, dest, points);
-                }
+        configureTripAction(current, trip, session);
+    }
 
-                @Override
-                public void onError(String error) {
-                    List<LatLng> points = new ArrayList<>();
-                    points.add(orig);
-                    points.add(dest);
-                    renderMap(orig, dest, points);
-                }
+    private void configureTripAction(FragmentTripDetailsBinding current, Trip trip,
+                                     UserSessionManager.AuthSession session) {
+        current.btnRequestSeat.setVisibility(View.VISIBLE);
+        if (session.userId.equals(trip.getDriverId())) {
+            current.btnRequestSeat.setText(R.string.trip_requests_title);
+            current.btnRequestSeat.setIconResource(R.drawable.ic_my_trips);
+            current.btnRequestSeat.setEnabled(true);
+            current.btnRequestSeat.setOnClickListener(v -> {
+                Bundle args = new Bundle();
+                args.putString("tripId", trip.getId());
+                args.putString("tripRoute", currentRouteTitle);
+                NavHostFragment.findNavController(this).navigate(R.id.tripRequestsSheet, args);
             });
+            return;
+        }
+
+        current.btnRequestSeat.setText(R.string.btn_request_seat);
+        current.btnRequestSeat.setIconResource(R.drawable.ic_seat);
+        current.btnRequestSeat.setEnabled(false);
+
+        supabaseRepository.fetchRequests(session.accessToken, trip.getId(), session.userId,
+                new SupabaseRepository.DataCallback<List<RideRequest>>() {
+                    @Override
+                    public void onSuccess(List<RideRequest> requests) {
+                        if (binding != current) return;
+                        if (!requests.isEmpty()) {
+                            RideRequest request = requests.get(0);
+                            if (request.isAccepted()) {
+                                current.btnRequestSeat.setText(R.string.trip_request_accepted);
+                                current.btnRequestSeat.setIconResource(R.drawable.ic_check);
+                                current.btnRequestSeat.setEnabled(false);
+                            } else if (request.isRejected()) {
+                                current.btnRequestSeat.setText(R.string.trip_request_rejected);
+                                current.btnRequestSeat.setIconResource(R.drawable.ic_close);
+                                current.btnRequestSeat.setEnabled(false);
+                            } else {
+                                current.btnRequestSeat.setText(R.string.trip_request_pending);
+                                current.btnRequestSeat.setIconResource(R.drawable.ic_time);
+                                current.btnRequestSeat.setEnabled(false);
+                            }
+                        } else if (trip.getAvailableSeats() <= 0) {
+                            current.btnRequestSeat.setText(R.string.trip_full);
+                            current.btnRequestSeat.setIconResource(R.drawable.ic_seat);
+                            current.btnRequestSeat.setEnabled(false);
+                        } else {
+                            current.btnRequestSeat.setText(R.string.btn_request_seat);
+                            current.btnRequestSeat.setIconResource(R.drawable.ic_seat);
+                            current.btnRequestSeat.setEnabled(true);
+                            current.btnRequestSeat.setOnClickListener(v -> requestSeat(current, trip, session));
+                        }
+                    }
+
+                    @Override
+                    public void onError(String error) {
+                        if (binding != current) return;
+                        Toast.makeText(requireContext(), error, Toast.LENGTH_SHORT).show();
+                    }
+                });
+    }
+
+    private void requestSeat(FragmentTripDetailsBinding current, Trip trip,
+                             UserSessionManager.AuthSession session) {
+        current.btnRequestSeat.setEnabled(false);
+        String passengerName = resolvePassengerName(session);
+
+        supabaseRepository.requestRide(session.accessToken, trip.getId(), session.email, passengerName,
+                new SupabaseRepository.DataCallback<Boolean>() {
+                    @Override
+                    public void onSuccess(Boolean data) {
+                        if (binding != current) return;
+                        Toast.makeText(requireContext(), R.string.trip_request_sent, Toast.LENGTH_LONG).show();
+                        setupTripDetailsView();
+                    }
+
+                    @Override
+                    public void onError(String error) {
+                        if (binding != current) return;
+                        current.btnRequestSeat.setEnabled(true);
+                        Toast.makeText(requireContext(), error, Toast.LENGTH_LONG).show();
+                    }
+                });
+    }
+
+    private String resolvePassengerName(UserSessionManager.AuthSession session) {
+        try (UserDatabaseHelper database = new UserDatabaseHelper(requireContext())) {
+            UserProfile profile = database.getUserProfile(session.email);
+            String localName = profile == null ? null : profile.getDisplayName();
+            if (localName != null) return localName;
+        } catch (SQLiteException unavailable) {
+            // The passenger name is still available when local storage cannot be read.
+        }
+        return session.displayName;
+    }
+
+    public static int statusLabel(RideRequest.Status status) {
+        if (status == RideRequest.Status.ACCEPTED) return R.string.trip_request_accepted;
+        if (status == RideRequest.Status.REJECTED) return R.string.trip_request_rejected;
+        return R.string.trip_request_pending;
+    }
+
+    private void loadMapAndRoute() {
+        if (currentGeoJson != null && !currentGeoJson.isEmpty()) {
+            drawRouteOnMap();
+        } else {
+            fetchDrivingRoute();
         }
     }
 
-    private void renderMap(LatLng orig, LatLng dest, List<LatLng> points) {
+    private void fetchDrivingRoute() {
+        geoRepository.calculateDrivingRoute(currentOrigLat, currentOrigLon, currentDestLat, currentDestLon, new GeoRepository.GeoCallback<OsrmRouteResponse.Route>() {
+            @Override
+            public void onSuccess(OsrmRouteResponse.Route route) {
+                currentGeoJson = route.getGeometryJson();
+                double km = route.getDistanceMeters() / 1000.0;
+                int mins = (int) (route.getDurationSeconds() / 60.0);
+                currentRouteInfo = String.format(Locale.getDefault(), "Distância real: %.1f km | Tempo estimado: %d min", km, mins);
+                drawRouteOnMap();
+            }
+
+            @Override
+            public void onError(String error) {
+                drawRouteOnMap();
+            }
+        });
+    }
+
+    private void drawRouteOnMap() {
         mapView.getMapAsync(map -> {
             map.setStyle("https://tiles.openfreemap.org/styles/liberty", style -> {
                 map.clear();
-                map.addMarker(new MarkerOptions().position(orig).title("Ponto de Encontro / Partida"));
-                map.addMarker(new MarkerOptions().position(dest).title("Destino"));
+                LatLng origPos = new LatLng(currentOrigLat, currentOrigLon);
+                LatLng destPos = new LatLng(currentDestLat, currentDestLon);
+
+                map.addMarker(new MarkerOptions().position(origPos).title("Partida (Origem)"));
+                map.addMarker(new MarkerOptions().position(destPos).title("Destino"));
+
+                List<LatLng> linePoints = GeoJsonParser.parseLineString(currentGeoJson);
+                if (linePoints.isEmpty()) {
+                    linePoints.add(origPos);
+                    linePoints.add(destPos);
+                }
 
                 map.addPolyline(new PolylineOptions()
-                        .addAll(points)
+                        .addAll(linePoints)
                         .color(Color.parseColor("#0056B3"))
                         .width(5f));
 
                 LatLngBounds bounds = new LatLngBounds.Builder()
-                        .include(orig)
-                        .include(dest)
+                        .include(origPos)
+                        .include(destPos)
                         .build();
                 map.easeCamera(CameraUpdateFactory.newLatLngBounds(bounds, 80));
             });
@@ -199,66 +310,11 @@ public class TripDetailsFragment extends Fragment {
                 .show(getChildFragmentManager(), "fullscreen_map");
     }
 
-    public static int statusLabel(RideRequest.Status status) {
-        if (status == null) return R.string.status_pending;
-        switch (status) {
-            case ACCEPTED: return R.string.status_accepted;
-            case REJECTED: return R.string.status_rejected;
-            default: return R.string.status_pending;
-        }
-    }
-
-    private void requestSeat() {
-        String userEmail = sessionManager.getLoggedInEmail();
-        RideRequest request = new RideRequest(
-                userEmail != null ? userEmail : "Passageiro UBI",
-                "Estudante de Engenharia"
-        );
-
-        Toast.makeText(requireContext(), "Pedido de reserva enviado ao condutor com sucesso!", Toast.LENGTH_LONG).show();
-        NavHostFragment.findNavController(this).navigateUp();
-    }
-
-    @Override
-    public void onStart() {
-        super.onStart();
-        if (mapView != null) mapView.onStart();
-    }
-
-    @Override
-    public void onResume() {
-        super.onResume();
-        if (mapView != null) mapView.onResume();
-    }
-
-    @Override
-    public void onPause() {
-        super.onPause();
-        if (mapView != null) mapView.onPause();
-    }
-
-    @Override
-    public void onStop() {
-        super.onStop();
-        if (mapView != null) mapView.onStop();
-    }
-
-    @Override
-    public void onSaveInstanceState(@NonNull Bundle outState) {
-        super.onSaveInstanceState(outState);
-        if (mapView != null) mapView.onSaveInstanceState(outState);
-    }
-
-    @Override
-    public void onDestroyView() {
-        super.onDestroyView();
-        if (mapView != null) mapView.onDestroy();
-        binding = null;
-    }
-
-    @Override
-    public void onLowMemory() {
-        super.onLowMemory();
-        if (mapView != null) mapView.onLowMemory();
-    }
+    @Override public void onStart() { super.onStart(); if (mapView != null) mapView.onStart(); }
+    @Override public void onResume() { super.onResume(); if (mapView != null) mapView.onResume(); }
+    @Override public void onPause() { super.onPause(); if (mapView != null) mapView.onPause(); }
+    @Override public void onStop() { super.onStop(); if (mapView != null) mapView.onStop(); }
+    @Override public void onSaveInstanceState(@NonNull Bundle outState) { super.onSaveInstanceState(outState); if (mapView != null) mapView.onSaveInstanceState(outState); }
+    @Override public void onDestroyView() { super.onDestroyView(); if (mapView != null) mapView.onDestroy(); binding = null; }
+    @Override public void onLowMemory() { super.onLowMemory(); if (mapView != null) mapView.onLowMemory(); }
 }
