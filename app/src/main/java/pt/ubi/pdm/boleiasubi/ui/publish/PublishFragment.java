@@ -1,12 +1,17 @@
 package pt.ubi.pdm.boleiasubi.ui.publish;
 
 import android.database.sqlite.SQLiteException;
+import android.graphics.Color;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.util.Log;
 import android.view.View;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.Fragment;
 
 import com.google.android.material.textfield.TextInputLayout;
@@ -17,7 +22,6 @@ import org.maplibre.android.annotations.PolylineOptions;
 import org.maplibre.android.camera.CameraUpdateFactory;
 import org.maplibre.android.geometry.LatLng;
 import org.maplibre.android.geometry.LatLngBounds;
-import android.graphics.Color;
 import org.maplibre.android.maps.MapView;
 import org.maplibre.android.maps.MapLibreMap;
 
@@ -51,6 +55,8 @@ public class PublishFragment extends Fragment {
     private UserSessionManager sessionManager;
 
     private Double originLat, originLon, destLat, destLon;
+    private String lastValidOriginText = "";
+    private String lastValidDestText = "";
     private String calculatedRouteGeoJson;
 
     public PublishFragment() {
@@ -93,25 +99,73 @@ public class PublishFragment extends Fragment {
             fetchAndDrawDrivingRoute();
         });
 
+        // Configurar Autocomplete para Origem
         AddressAutocompleteHelper.setupAutocomplete(requireContext(), binding.routeFields.origin, geoRepository, location -> {
-            originLat = location.getLatitude();
-            originLon = location.getLongitude();
-            if (destLat != null && destLon != null) {
-                fetchAndDrawDrivingRoute();
+            if (location != null && location.isValidCoordinates()) {
+                originLat = location.getLatitude();
+                originLon = location.getLongitude();
+                lastValidOriginText = binding.routeFields.origin.getText() != null ? binding.routeFields.origin.getText().toString().trim() : "";
+                if (hasValidDest()) {
+                    fetchAndDrawDrivingRoute();
+                }
             }
         });
 
+        // Configurar Autocomplete para Destino
         AddressAutocompleteHelper.setupAutocomplete(requireContext(), binding.routeFields.destination, geoRepository, location -> {
-            destLat = location.getLatitude();
-            destLon = location.getLongitude();
-            if (originLat != null && originLon != null) {
-                fetchAndDrawDrivingRoute();
+            if (location != null && location.isValidCoordinates()) {
+                destLat = location.getLatitude();
+                destLon = location.getLongitude();
+                lastValidDestText = binding.routeFields.destination.getText() != null ? binding.routeFields.destination.getText().toString().trim() : "";
+                if (hasValidOrigin()) {
+                    fetchAndDrawDrivingRoute();
+                }
             }
+        });
+
+        // Invalidador de coordenadas ao alterar manualmente o texto da origem
+        binding.routeFields.origin.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
+                if (binding.routeFields.origin.isPerformingCompletion()) return;
+                String current = s != null ? s.toString().trim() : "";
+                if (!current.equalsIgnoreCase(lastValidOriginText)) {
+                    originLat = null;
+                    originLon = null;
+                    binding.mapCard.setVisibility(View.GONE);
+                    binding.tvRouteInfo.setVisibility(View.GONE);
+                }
+            }
+            @Override public void afterTextChanged(Editable s) {}
+        });
+
+        // Invalidador de coordenadas ao alterar manualmente o texto do destino
+        binding.routeFields.destination.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
+                if (binding.routeFields.destination.isPerformingCompletion()) return;
+                String current = s != null ? s.toString().trim() : "";
+                if (!current.equalsIgnoreCase(lastValidDestText)) {
+                    destLat = null;
+                    destLon = null;
+                    binding.mapCard.setVisibility(View.GONE);
+                    binding.tvRouteInfo.setVisibility(View.GONE);
+                }
+            }
+            @Override public void afterTextChanged(Editable s) {}
         });
     }
 
+    private boolean hasValidOrigin() {
+        return originLat != null && originLon != null && !Double.isNaN(originLat) && !Double.isNaN(originLon);
+    }
+
+    private boolean hasValidDest() {
+        return destLat != null && destLon != null && !Double.isNaN(destLat) && !Double.isNaN(destLon);
+    }
+
     private void openFullscreenMap() {
-        if (originLat != null && originLon != null && destLat != null && destLon != null) {
+        if (hasValidOrigin() && hasValidDest()) {
             String title = (binding.routeFields.origin.getText() != null ? binding.routeFields.origin.getText().toString() : "") + " ➔ " + (binding.routeFields.destination.getText() != null ? binding.routeFields.destination.getText().toString() : "");
             String info = binding.tvRouteInfo.getText() != null ? binding.tvRouteInfo.getText().toString() : "";
             FullscreenMapDialogFragment.newInstance(originLat, originLon, destLat, destLon, calculatedRouteGeoJson, title, info)
@@ -128,54 +182,105 @@ public class PublishFragment extends Fragment {
             return;
         }
 
-        Toast.makeText(requireContext(), "A pesquisar moradas e a calcular percurso...", Toast.LENGTH_SHORT).show();
+        // Se já existirem coordenadas válidas associadas ao texto atual, utilizar diretamente sem re-geocodificar
+        if (hasValidOrigin() && hasValidDest()) {
+            fetchAndDrawDrivingRoute();
+            return;
+        }
 
-        geoRepository.searchAddress(originStr, new GeoRepository.GeoCallback<List<LocationSearchResult>>() {
+        Toast.makeText(requireContext(), "A validar endereços...", Toast.LENGTH_SHORT).show();
+
+        // Resolve a origem se necessário
+        if (!hasValidOrigin()) {
+            resolveLocation(originStr, "Selecione a Origem Correta", location -> {
+                originLat = location.getLatitude();
+                originLon = location.getLongitude();
+                lastValidOriginText = originStr;
+                // Depois de resolver a origem, resolve o destino se necessário
+                if (!hasValidDest()) {
+                    resolveLocation(destStr, "Selecione o Destino Correto", destLoc -> {
+                        destLat = destLoc.getLatitude();
+                        destLon = destLoc.getLongitude();
+                        lastValidDestText = destStr;
+                        fetchAndDrawDrivingRoute();
+                    });
+                } else {
+                    fetchAndDrawDrivingRoute();
+                }
+            });
+        } else if (!hasValidDest()) {
+            resolveLocation(destStr, "Selecione o Destino Correto", destLoc -> {
+                destLat = destLoc.getLatitude();
+                destLon = destLoc.getLongitude();
+                lastValidDestText = destStr;
+                fetchAndDrawDrivingRoute();
+            });
+        }
+    }
+
+    private interface LocationResolvedCallback {
+        void onResolved(LocationSearchResult location);
+    }
+
+    private void resolveLocation(String addressQuery, String dialogTitle, LocationResolvedCallback callback) {
+        geoRepository.searchAddress(addressQuery, new GeoRepository.GeoCallback<List<LocationSearchResult>>() {
             @Override
-            public void onSuccess(List<LocationSearchResult> originResults) {
-                if (originResults.isEmpty()) {
-                    Toast.makeText(requireContext(), "Origem não encontrada.", Toast.LENGTH_SHORT).show();
+            public void onSuccess(List<LocationSearchResult> results) {
+                if (results == null || results.isEmpty()) {
+                    Toast.makeText(requireContext(), "Nenhum endereço encontrado para '" + addressQuery + "'.", Toast.LENGTH_LONG).show();
                     return;
                 }
-                LocationSearchResult orig = originResults.get(0);
-                originLat = orig.getLatitude();
-                originLon = orig.getLongitude();
 
-                geoRepository.searchAddress(destStr, new GeoRepository.GeoCallback<List<LocationSearchResult>>() {
-                    @Override
-                    public void onSuccess(List<LocationSearchResult> destResults) {
-                        if (destResults.isEmpty()) {
-                            Toast.makeText(requireContext(), "Destino não encontrado.", Toast.LENGTH_SHORT).show();
-                            return;
-                        }
-                        LocationSearchResult dest = destResults.get(0);
-                        destLat = dest.getLatitude();
-                        destLon = dest.getLongitude();
-
-                        fetchAndDrawDrivingRoute();
+                // Se houver apenas 1 resultado válido, escolhe esse
+                if (results.size() == 1) {
+                    LocationSearchResult single = results.get(0);
+                    if (single.isValidCoordinates()) {
+                        callback.onResolved(single);
+                    } else {
+                        Toast.makeText(requireContext(), "Coordenadas inválidas para '" + addressQuery + "'.", Toast.LENGTH_SHORT).show();
                     }
+                    return;
+                }
 
-                    @Override
-                    public void onError(String error) {
-                        Toast.makeText(requireContext(), error, Toast.LENGTH_SHORT).show();
-                    }
-                });
+                // Se houver múltiplos resultados, apresenta diálogo de seleção ao utilizador (nunca escolhe get(0) cegamente)
+                String[] titles = new String[results.size()];
+                for (int i = 0; i < results.size(); i++) {
+                    titles[i] = results.get(i).getDisplayName();
+                }
+
+                new AlertDialog.Builder(requireContext())
+                        .setTitle(dialogTitle)
+                        .setItems(titles, (dialog, which) -> {
+                            LocationSearchResult selected = results.get(which);
+                            if (selected.isValidCoordinates()) {
+                                callback.onResolved(selected);
+                            } else {
+                                Toast.makeText(requireContext(), "Coordenadas inválidas para o item selecionado.", Toast.LENGTH_SHORT).show();
+                            }
+                        })
+                        .setNegativeButton("Cancelar", null)
+                        .show();
             }
 
             @Override
             public void onError(String error) {
-                Toast.makeText(requireContext(), error, Toast.LENGTH_SHORT).show();
+                Toast.makeText(requireContext(), error, Toast.LENGTH_LONG).show();
             }
         });
     }
 
     private void fetchAndDrawDrivingRoute() {
+        if (!hasValidOrigin() || !hasValidDest()) return;
+
+        Log.d("BoleiasGeo", "[MAPLIBRE RENDER PREPARE] Origem: (" + originLat + ", " + originLon + ") -> Destino: (" + destLat + ", " + destLon + ")");
         geoRepository.calculateDrivingRoute(originLat, originLon, destLat, destLon, new GeoRepository.GeoCallback<OsrmRouteResponse.Route>() {
             @Override
             public void onSuccess(OsrmRouteResponse.Route route) {
                 calculatedRouteGeoJson = route.getGeometryJson();
                 double km = route.getDistanceMeters() / 1000.0;
                 int mins = (int) (route.getDurationSeconds() / 60.0);
+
+                Log.d("BoleiasGeo", "[MAPLIBRE RENDER EXECUTE] Distância Rota: " + km + " km | Tempo: " + mins + " min");
 
                 binding.tvRouteInfo.setVisibility(View.VISIBLE);
                 binding.tvRouteInfo.setText(String.format(Locale.getDefault(), "Distância real: %.1f km | Tempo estimado: %d min", km, mins));
@@ -224,7 +329,7 @@ public class PublishFragment extends Fragment {
             String localName = profile == null ? null : profile.getDisplayName();
             if (localName != null) return localName;
         } catch (SQLiteException unavailable) {
-            // The account name is still available when local storage cannot be read.
+            // O nome do perfil continua disponível quando o armazenamento local não pode ser lido.
         }
         return session.displayName;
     }
@@ -246,6 +351,11 @@ public class PublishFragment extends Fragment {
         valid &= requireField(binding.seatsLayout, seatsStr);
         binding.priceLayout.setError(null);
         if (!valid) return;
+
+        if (!hasValidOrigin() || !hasValidDest()) {
+            Toast.makeText(requireContext(), "Por favor valide a rota no mapa antes de publicar.", Toast.LENGTH_SHORT).show();
+            return;
+        }
 
         try {
             LocalDate.parse(dateStr);
@@ -328,6 +438,10 @@ public class PublishFragment extends Fragment {
                 binding.price.setText("");
                 binding.mapCard.setVisibility(View.GONE);
                 binding.tvRouteInfo.setVisibility(View.GONE);
+                originLat = null;
+                originLon = null;
+                destLat = null;
+                destLon = null;
             }
 
             @Override

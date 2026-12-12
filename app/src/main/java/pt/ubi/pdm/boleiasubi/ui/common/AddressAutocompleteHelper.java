@@ -23,19 +23,19 @@ public class AddressAutocompleteHelper {
                                          GeoRepository geoRepository,
                                          OnAddressSelectedListener listener) {
 
-        List<String> suggestions = new ArrayList<>();
-        List<LocationSearchResult> currentResults = new ArrayList<>();
+        List<String> suggestionTitles = new ArrayList<>();
+        List<LocationSearchResult> currentResultObjects = new ArrayList<>();
 
-        List<LocationSearchResult> initialLocals = UbiLandmarks.getLocalLandmarks("");
-        currentResults.addAll(initialLocals);
-        for (LocationSearchResult item : initialLocals) {
-            suggestions.add(item.getDisplayName());
+        List<UbiLandmarks.LandmarkInfo> initialLandmarks = UbiLandmarks.getAllLandmarks();
+        for (UbiLandmarks.LandmarkInfo lm : initialLandmarks) {
+            suggestionTitles.add(lm.getName());
+            currentResultObjects.add(lm.toSearchResult());
         }
 
         ArrayAdapter<String> adapter = new ArrayAdapter<>(
                 context,
                 android.R.layout.simple_dropdown_item_1line,
-                suggestions
+                suggestionTitles
         );
         autoCompleteTextView.setAdapter(adapter);
         autoCompleteTextView.setThreshold(1);
@@ -58,37 +58,38 @@ public class AddressAutocompleteHelper {
 
                 String query = s != null ? s.toString().trim() : "";
 
-                List<LocationSearchResult> localMatches = UbiLandmarks.getLocalLandmarks(query);
-                suggestions.clear();
-                currentResults.clear();
-                currentResults.addAll(localMatches);
-                for (LocationSearchResult item : localMatches) {
-                    suggestions.add(item.getDisplayName());
+                suggestionTitles.clear();
+                currentResultObjects.clear();
+
+                List<UbiLandmarks.LandmarkInfo> localMatches = UbiLandmarks.searchLandmarks(query);
+                for (UbiLandmarks.LandmarkInfo lm : localMatches) {
+                    suggestionTitles.add(lm.getName());
+                    currentResultObjects.add(lm.toSearchResult());
                 }
                 adapter.notifyDataSetChanged();
 
-                if (query.length() < 3) return;
+                if (autoCompleteTextView.hasFocus() && !suggestionTitles.isEmpty()) {
+                    showDropDownSafe(autoCompleteTextView);
+                }
+
+                if (query.length() < 2) return;
 
                 autoCompleteTextView.removeCallbacks(searchRunnable);
                 searchRunnable = () -> geoRepository.searchAddress(query, new GeoRepository.GeoCallback<List<LocationSearchResult>>() {
                     @Override
                     public void onSuccess(List<LocationSearchResult> results) {
                         if (results != null && !results.isEmpty()) {
-                            for (LocationSearchResult item : results) {
-                                boolean exists = false;
-                                for (LocationSearchResult existing : currentResults) {
-                                    if (existing.getDisplayName().equalsIgnoreCase(item.getDisplayName())) {
-                                        exists = true;
-                                        break;
+                            for (LocationSearchResult remoteItem : results) {
+                                if (remoteItem.isValidCoordinates()) {
+                                    String name = remoteItem.getDisplayName();
+                                    if (!suggestionTitles.contains(name)) {
+                                        suggestionTitles.add(name);
+                                        currentResultObjects.add(remoteItem);
                                     }
-                                }
-                                if (!exists) {
-                                    currentResults.add(item);
-                                    suggestions.add(item.getDisplayName());
                                 }
                             }
                             adapter.notifyDataSetChanged();
-                            if (autoCompleteTextView.hasFocus() && !autoCompleteTextView.isPopupShowing()) {
+                            if (autoCompleteTextView.hasFocus() && !suggestionTitles.isEmpty()) {
                                 showDropDownSafe(autoCompleteTextView);
                             }
                         }
@@ -106,12 +107,14 @@ public class AddressAutocompleteHelper {
         });
 
         autoCompleteTextView.setOnItemClickListener((parent, view, position, id) -> {
-            if (position >= 0 && position < currentResults.size()) {
-                LocationSearchResult selected = currentResults.get(position);
-                autoCompleteTextView.setText(selected.getDisplayName(), false);
+            if (position >= 0 && position < currentResultObjects.size()) {
+                LocationSearchResult selectedLocation = currentResultObjects.get(position);
+                String title = adapter.getItem(position);
+                autoCompleteTextView.setText(title, false);
                 autoCompleteTextView.dismissDropDown();
-                if (listener != null) {
-                    listener.onAddressSelected(selected);
+
+                if (listener != null && selectedLocation != null && selectedLocation.isValidCoordinates()) {
+                    listener.onAddressSelected(selectedLocation);
                 }
             }
         });

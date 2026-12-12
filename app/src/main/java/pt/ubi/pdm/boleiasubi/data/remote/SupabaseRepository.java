@@ -316,4 +316,61 @@ public class SupabaseRepository {
             }
         });
     }
+
+    public void fetchUserProfile(String email, DataCallback<UserProfile> callback) {
+        try {
+            String emailHash = SecurityUtils.hashEmail(email);
+            apiService.getUserProfile("eq." + emailHash).enqueue(new Callback<List<UserProfile>>() {
+                @Override
+                public void onResponse(Call<List<UserProfile>> call, Response<List<UserProfile>> response) {
+                    if (response.isSuccessful() && response.body() != null && !response.body().isEmpty()) {
+                        callback.onSuccess(response.body().get(0));
+                    } else {
+                        callback.onError("Perfil não encontrado.");
+                    }
+                }
+
+                @Override
+                public void onFailure(Call<List<UserProfile>> call, Throwable t) {
+                    callback.onError("Falha na ligação: " + t.getMessage());
+                }
+            });
+        } catch (Exception e) {
+            callback.onError("Erro: " + e.getMessage());
+        }
+    }
+
+    public void updateUserProfile(String email, String name, String campus, String phone, DataCallback<Boolean> callback) {
+        try {
+            String emailHash = SecurityUtils.hashEmail(email);
+            String encryptedName = EncryptionManager.encrypt(name);
+            String encryptedCampus = EncryptionManager.encrypt(campus);
+            String encryptedPhone = EncryptionManager.encrypt(phone);
+
+            UserProfile updateObj = new UserProfile(
+                    encryptedName,
+                    null,
+                    null,
+                    null,
+                    null,
+                    encryptedCampus,
+                    null,
+                    encryptedPhone
+            );
+
+            apiService.updateUserProfile("eq." + emailHash, updateObj).enqueue(new Callback<ResponseBody>() {
+                @Override
+                public void onResponse(Call<ResponseBody> call, Response<ResponseBody> response) {
+                    callback.onSuccess(response.isSuccessful());
+                }
+
+                @Override
+                public void onFailure(Call<ResponseBody> call, Throwable t) {
+                    callback.onError("Falha ao atualizar perfil: " + t.getMessage());
+                }
+            });
+        } catch (Exception e) {
+            callback.onError("Erro de encriptação: " + e.getMessage());
+        }
+    }
 }

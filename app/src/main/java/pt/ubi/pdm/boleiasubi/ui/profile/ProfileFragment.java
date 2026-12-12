@@ -2,6 +2,7 @@ package pt.ubi.pdm.boleiasubi.ui.profile;
 
 import android.os.Bundle;
 import android.view.View;
+import android.widget.ArrayAdapter;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
@@ -17,9 +18,9 @@ import java.util.Locale;
 
 import pt.ubi.pdm.boleiasubi.MainActivity;
 import pt.ubi.pdm.boleiasubi.R;
-import pt.ubi.pdm.boleiasubi.data.local.UserDatabaseHelper;
 import pt.ubi.pdm.boleiasubi.data.local.UserSessionManager;
 import pt.ubi.pdm.boleiasubi.data.model.UserProfile;
+import pt.ubi.pdm.boleiasubi.data.remote.SupabaseRepository;
 import pt.ubi.pdm.boleiasubi.databinding.FragmentProfileBinding;
 
 public class ProfileFragment extends Fragment {
@@ -27,9 +28,16 @@ public class ProfileFragment extends Fragment {
     private static final String EDITING = "editing";
     private boolean editing;
     private UserProfile displayedProfile;
+    private SupabaseRepository supabaseRepository;
 
     public ProfileFragment() {
         super(R.layout.fragment_profile);
+    }
+
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        supabaseRepository = new SupabaseRepository();
     }
 
     @Override
@@ -44,8 +52,7 @@ public class ProfileFragment extends Fragment {
             activity.returnToLogin();
             return;
         }
-        UserDatabaseHelper database = new UserDatabaseHelper(requireContext());
-        UserProfile profile = database.getUserProfile(email);
+
         binding.profileEmail.setText(email);
         binding.btnLogout.setOnClickListener(v -> {
             session.logout();
@@ -53,13 +60,45 @@ public class ProfileFragment extends Fragment {
         });
         binding.btnBack.setOnClickListener(v -> nav.navigateUp());
 
-        if (profile == null) {
-            showMessage(binding, R.string.profile_unavailable);
-            binding.btnEditProfile.setVisibility(View.GONE);
-            binding.profileDetails.setVisibility(View.GONE);
-            return;
-        }
-        renderProfile(binding, profile);
+        String[] ubiCampuses = new String[]{
+                "Pólo I - Engenharia e Artes",
+                "Pólo II - Ciências Sociais e Humanas",
+                "Pólo IV - Ciências da Saúde",
+                "Faculdade de Engenharia",
+                "Faculdade de Ciências",
+                "Faculdade de Artes e Letras",
+                "Faculdade de Ciências Sociais e Humanas",
+                "Faculdade de Ciências da Saúde"
+        };
+        ArrayAdapter<String> campusAdapter = new ArrayAdapter<>(
+                requireContext(),
+                android.R.layout.simple_dropdown_item_1line,
+                ubiCampuses
+        );
+        binding.etCampus.setAdapter(campusAdapter);
+        binding.etCampus.setThreshold(1);
+        binding.etCampus.setOnClickListener(v -> {
+            if (!binding.etCampus.isPopupShowing()) {
+                binding.etCampus.showDropDown();
+            }
+        });
+
+        supabaseRepository.fetchUserProfile(email, new SupabaseRepository.DataCallback<UserProfile>() {
+            @Override
+            public void onSuccess(UserProfile profile) {
+                if (!isAdded()) return;
+                renderProfile(binding, profile);
+            }
+
+            @Override
+            public void onError(String error) {
+                if (!isAdded()) return;
+                showMessage(binding, R.string.profile_unavailable);
+                binding.btnEditProfile.setVisibility(View.GONE);
+                binding.profileDetails.setVisibility(View.GONE);
+            }
+        });
+
         OnBackPressedCallback cancelEdit = new OnBackPressedCallback(false) {
             @Override
             public void handleOnBackPressed() {
@@ -76,9 +115,11 @@ public class ProfileFragment extends Fragment {
         });
         binding.btnCancel.setOnClickListener(v -> cancelEdit.handleOnBackPressed());
         binding.btnEditProfile.setOnClickListener(v -> {
-            binding.etName.setText(displayedProfile.getName());
-            binding.etCampus.setText(displayedProfile.getCampus());
-            binding.etPhone.setText(displayedProfile.getPhone());
+            if (displayedProfile != null) {
+                binding.etName.setText(displayedProfile.getName());
+                binding.etCampus.setText(displayedProfile.getCampus());
+                binding.etPhone.setText(displayedProfile.getPhone());
+            }
             binding.message.setVisibility(View.GONE);
             setEditing(binding, true, cancelEdit);
         });
@@ -91,13 +132,26 @@ public class ProfileFragment extends Fragment {
                 return;
             }
 
-            if (!database.updateUserProfile(email, name, campus, phone)) {
-                showMessage(binding, R.string.profile_save_error);
-                return;
-            }
-            renderProfile(binding, new UserProfile(name, email, campus, profile.getCourse(), phone));
-            setEditing(binding, false, cancelEdit);
-            showMessage(binding, R.string.profile_saved);
+            supabaseRepository.updateUserProfile(email, name, campus, phone, new SupabaseRepository.DataCallback<Boolean>() {
+                @Override
+                public void onSuccess(Boolean success) {
+                    if (!isAdded()) return;
+                    if (success) {
+                        String course = displayedProfile != null ? displayedProfile.getCourse() : "Engenharia Informática";
+                        renderProfile(binding, new UserProfile(name, email, campus, course, phone));
+                        setEditing(binding, false, cancelEdit);
+                        showMessage(binding, R.string.profile_saved);
+                    } else {
+                        showMessage(binding, R.string.profile_save_error);
+                    }
+                }
+
+                @Override
+                public void onError(String error) {
+                    if (!isAdded()) return;
+                    showMessage(binding, R.string.profile_save_error);
+                }
+            });
         });
         setEditing(binding, savedInstanceState != null && savedInstanceState.getBoolean(EDITING), cancelEdit);
     }
@@ -116,7 +170,7 @@ public class ProfileFragment extends Fragment {
         binding.btnSaveChanges.setVisibility(value ? View.VISIBLE : View.GONE);
         binding.btnCancel.setVisibility(value ? View.VISIBLE : View.GONE);
         binding.profileDetails.setVisibility(value ? View.GONE : View.VISIBLE);
-        binding.btnEditProfile.setVisibility(value ? View.GONE : View.VISIBLE);
+        binding.btnEditProfile.setVisibility(value ? View.VISIBLE : View.GONE);
         if (!value) {
             binding.etNameLayout.setError(null);
             WindowInsetsControllerCompat insets = ViewCompat.getWindowInsetsController(binding.getRoot());

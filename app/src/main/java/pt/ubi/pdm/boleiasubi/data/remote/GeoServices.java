@@ -9,20 +9,31 @@ import retrofit2.http.Url;
 
 public interface GeoServices {
 
-    @GET
+    @GET("search")
     Call<List<LocationSearchResult>> searchLocation(
-            @Url String url,
             @Query("q") String query,
             @Query("format") String format,
-            @Query("countrycodes") String countryCodes,
+            @Query("viewbox") String viewbox,
             @Query("limit") int limit,
             @Header("User-Agent") String userAgent
     );
 
-    @GET
-    Call<OsrmRouteResponse> calculateRoute(
-            @Url String url,
-            @Query("overview") String overview,
-            @Query("geometries") String geometries
+    @GET("https://api.geoapify.com/v1/geocode/search")
+    Call<GeoapifyResponse> searchGeoapify(
+            @Query("text") String text,
+            @Query("format") String format,
+            @Query("filter") String filter,
+            @Query("apiKey") String apiKey
     );
+
+    @GET("reverse")
+    Call<LocationSearchResult> reverseGeocode(
+            @Query("lat") double lat,
+            @Query("lon") double lon,
+            @Query("format") String format,
+            @Header("User-Agent") String userAgent
+    );
+
+    @GET
+    Call<OsrmRouteResponse> calculateRoute(@Url String url);
 }

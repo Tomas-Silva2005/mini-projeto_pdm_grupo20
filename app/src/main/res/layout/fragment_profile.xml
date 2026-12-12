@@ -61,7 +61,7 @@
                             <com.google.android.material.textfield.TextInputEditText android:id="@+id/et_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="textPersonName" />
                         </com.google.android.material.textfield.TextInputLayout>
                         <com.google.android.material.textfield.TextInputLayout android:id="@+id/et_campus_layout" style="@style/Boleias.Field" android:hint="@string/profile_campus_label">
-                            <com.google.android.material.textfield.TextInputEditText android:id="@+id/et_campus" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="textCapSentences" />
+                            <com.google.android.material.textfield.MaterialAutoCompleteTextView android:id="@+id/et_campus" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="textCapSentences" />
                         </com.google.android.material.textfield.TextInputLayout>
                         <com.google.android.material.textfield.TextInputLayout android:id="@+id/et_phone_layout" style="@style/Boleias.Field" android:hint="@string/profile_phone_label">
                             <com.google.android.material.textfield.TextInputEditText android:id="@+id/et_phone" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="phone" />

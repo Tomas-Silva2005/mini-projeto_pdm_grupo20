@@ -13,9 +13,7 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.fragment.app.DialogFragment;
 
 import org.maplibre.android.MapLibre;
-import org.maplibre.android.annotations.Marker;
 import org.maplibre.android.annotations.MarkerOptions;
-import org.maplibre.android.annotations.Polyline;
 import org.maplibre.android.annotations.PolylineOptions;
 import org.maplibre.android.camera.CameraUpdateFactory;
 import org.maplibre.android.geometry.LatLng;
@@ -110,8 +108,8 @@ public class FullscreenMapDialogFragment extends DialogFragment {
 
                 map.addOnMapClickListener(point -> {
                     new AlertDialog.Builder(requireContext())
-                            .setTitle("Modificar Percurso no Mapa")
-                            .setMessage("Pretende definir este ponto como nova Partida ou novo Destino?")
+                            .setTitle("Definir Localização no Mapa")
+                            .setMessage("Pretende definir este ponto exato como nova Partida ou novo Destino?")
                             .setPositiveButton("Definir como Partida", (dialog, which) -> {
                                 origLat = point.getLatitude();
                                 origLon = point.getLongitude();
@@ -168,8 +166,30 @@ public class FullscreenMapDialogFragment extends DialogFragment {
                 tripInfo = String.format(Locale.getDefault(), "Distância real: %.1f km | Tempo estimado: %d min", km, mins);
                 binding.tvFullscreenInfo.setText(tripInfo);
 
-                drawRouteOnMap(map);
-                Toast.makeText(requireContext(), "Percurso atualizado com sucesso!", Toast.LENGTH_SHORT).show();
+                geoRepository.reverseGeocode(origLat, origLon, new GeoRepository.GeoCallback<String>() {
+                    @Override
+                    public void onSuccess(String origName) {
+                        geoRepository.reverseGeocode(destLat, destLon, new GeoRepository.GeoCallback<String>() {
+                            @Override
+                            public void onSuccess(String destName) {
+                                tripTitle = origName + " ➔ " + destName;
+                                binding.tvFullscreenRoute.setText(tripTitle);
+                                drawRouteOnMap(map);
+                                Toast.makeText(requireContext(), "Percurso atualizado no mapa!", Toast.LENGTH_SHORT).show();
+                            }
+
+                            @Override
+                            public void onError(String error) {
+                                drawRouteOnMap(map);
+                            }
+                        });
+                    }
+
+                    @Override
+                    public void onError(String error) {
+                        drawRouteOnMap(map);
+                    }
+                });
             }
 
             @Override
@@ -186,6 +206,7 @@ public class FullscreenMapDialogFragment extends DialogFragment {
         result.putDouble(ARG_DEST_LAT, destLat);
         result.putDouble(ARG_DEST_LON, destLon);
         result.putString(ARG_GEOJSON, currentGeoJson);
+        result.putString(ARG_TITLE, tripTitle);
         result.putString(ARG_INFO, tripInfo);
         getParentFragmentManager().setFragmentResult("fullscreen_map_result", result);
     }

@@ -1,5 +1,6 @@
 package pt.ubi.pdm.boleiasubi.data.remote;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import com.google.gson.JsonObject;
@@ -12,6 +13,7 @@ import retrofit2.http.Body;
 import retrofit2.http.GET;
 import retrofit2.http.Header;
 import retrofit2.http.Headers;
+import retrofit2.http.PATCH;
 import retrofit2.http.POST;
 import retrofit2.http.Query;
 import retrofit2.http.Url;
@@ -31,7 +33,7 @@ public interface SupabaseApiService {
             this.email = email;
             this.password = password;
             this.data = displayName == null
-                    ? null : java.util.Collections.singletonMap("name", displayName);
+                    ? null : Collections.singletonMap("name", displayName);
         }
     }
 
@@ -71,6 +73,12 @@ public interface SupabaseApiService {
 
     @GET("users")
     Call<List<UserProfile>> getUserProfile(@Query(value = "email_hash", encoded = true) String emailHashEq);
+
+    @Headers("Prefer: return=minimal")
+    @PATCH("users")
+    Call<ResponseBody> updateUserProfile(
+            @Query(value = "email_hash", encoded = true) String emailHashEq,
+            @Body UserProfile user);
 
     @GET("users?select=name&limit=1")
     Call<List<UserProfile>> getOwnProfileName(

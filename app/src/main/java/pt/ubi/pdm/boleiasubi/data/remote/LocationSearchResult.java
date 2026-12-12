@@ -3,9 +3,14 @@ package pt.ubi.pdm.boleiasubi.data.remote;
 import com.google.gson.annotations.SerializedName;
 
 public class LocationSearchResult {
+
     @SerializedName("display_name")
     private String displayName;
+
+    @SerializedName("lat")
     private String lat;
+
+    @SerializedName("lon")
     private String lon;
 
     public LocationSearchResult() {}
@@ -16,19 +21,42 @@ public class LocationSearchResult {
         this.lon = String.valueOf(lon);
     }
 
-    public String getDisplayName() { return displayName; }
-    public double getLatitude() {
+    public String getDisplayName() {
+        return displayName != null ? displayName : "";
+    }
+
+    public boolean isValidCoordinates() {
+        if (lat == null || lon == null) return false;
         try {
-            return Double.parseDouble(lat);
-        } catch (Exception e) {
-            return 0.0;
+            double latitude = Double.parseDouble(lat);
+            double longitude = Double.parseDouble(lon);
+            return (latitude >= -90.0 && latitude <= 90.0) &&
+                   (longitude >= -180.0 && longitude <= 180.0) &&
+                   !(latitude == 0.0 && longitude == 0.0);
+        } catch (NumberFormatException e) {
+            return false;
         }
     }
-    public double getLongitude() {
+
+    public double getLatitude() {
+        if (lat == null) return Double.NaN;
         try {
-            return Double.parseDouble(lon);
-        } catch (Exception e) {
-            return 0.0;
-        }
+            double latitude = Double.parseDouble(lat);
+            if (latitude >= -90.0 && latitude <= 90.0) {
+                return latitude;
+            }
+        } catch (NumberFormatException ignored) {}
+        return Double.NaN;
+    }
+
+    public double getLongitude() {
+        if (lon == null) return Double.NaN;
+        try {
+            double longitude = Double.parseDouble(lon);
+            if (longitude >= -180.0 && longitude <= 180.0) {
+                return longitude;
+            }
+        } catch (NumberFormatException ignored) {}
+        return Double.NaN;
     }
 }
